@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { listarCatalogo, mudarStatusServico } from "@/lib/api";
 import { BookOpen, Plus, Eye, EyeOff } from "lucide-react";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
@@ -45,6 +46,7 @@ export default function CatalogoPage() {
   };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -132,5 +134,6 @@ export default function CatalogoPage() {
         ))}
       </div>
     </div>
+    </ProtectedLayout>
   );
 }

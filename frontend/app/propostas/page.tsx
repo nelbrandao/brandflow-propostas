@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { listarPropostas } from "@/lib/api";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { Plus, Search, Filter, FileText } from "lucide-react";
 import toast from "react-hot-toast";
@@ -52,6 +53,7 @@ export default function PropostasPage() {
   const pesquisar = (e: React.FormEvent) => { e.preventDefault(); carregar(); };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
@@ -153,5 +155,6 @@ export default function PropostasPage() {
         )}
       </div>
     </div>
+    </ProtectedLayout>
   );
 }

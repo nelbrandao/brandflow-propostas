@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listarClientes } from "@/lib/api";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { Search, Plus, Users, Building2, User } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -33,6 +34,7 @@ export default function ClientesPage() {
   const pesquisar = (e: React.FormEvent) => { e.preventDefault(); carregar(); };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -147,5 +149,6 @@ export default function ClientesPage() {
         </div>
       )}
     </div>
+    </ProtectedLayout>
   );
 }
