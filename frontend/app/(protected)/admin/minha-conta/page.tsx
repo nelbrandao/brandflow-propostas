@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { me } from "@/lib/api";
 import api from "@/lib/api";

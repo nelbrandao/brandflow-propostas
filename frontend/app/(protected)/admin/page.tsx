@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { Users, Key, BookOpen, Shield } from "lucide-react";
 

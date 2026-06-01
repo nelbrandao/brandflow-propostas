@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, atualizarUsuario } from "@/lib/api";
 import { Plus, Edit2, X, Check } from "lucide-react";

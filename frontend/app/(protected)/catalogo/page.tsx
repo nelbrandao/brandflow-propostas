@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { listarCatalogo, mudarStatusServico } from "@/lib/api";
 import { BookOpen, Plus, Eye, EyeOff } from "lucide-react";
