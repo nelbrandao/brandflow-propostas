@@ -114,7 +114,7 @@ export default function DashboardPage() {
             icon: FileText,
             cor: "from-brand-900 to-brand-700",
             textCor: "text-white",
-            filtro: "",
+            rota: "/propostas",
           },
           {
             label: "Valor em Pipeline",
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             icon: TrendingUp,
             cor: "from-blue-700 to-blue-500",
             textCor: "text-white",
-            filtro: "",
+            rota: "/propostas",
           },
           {
             label: "Contratos Fechados",
@@ -132,7 +132,7 @@ export default function DashboardPage() {
             icon: CheckCircle,
             cor: "from-green-700 to-green-500",
             textCor: "text-white",
-            filtro: "aceita",
+            rota: "/propostas?status=aceita",
           },
           {
             label: "Taxa de Conversão",
@@ -141,17 +141,17 @@ export default function DashboardPage() {
             icon: DollarSign,
             cor: "from-indigo-700 to-indigo-500",
             textCor: "text-white",
-            filtro: "",
+            rota: "/propostas",
           },
         ].map(card => (
           <div key={card.label}
-            onClick={() => card.filtro && router.push(`/propostas?status=${card.filtro}`)}
-            className={`bg-gradient-to-br ${card.cor} rounded-2xl p-5 shadow-sm ${card.filtro ? "cursor-pointer hover:opacity-90 transition-opacity" : ""}`}>
+            onClick={() => router.push((card as any).rota || "/propostas")}
+            className={`bg-gradient-to-br ${card.cor} rounded-2xl p-5 shadow-sm cursor-pointer hover:opacity-90 transition-opacity`}>
             <div className="flex items-start justify-between mb-3">
               <div className="bg-white/20 p-2 rounded-lg">
                 <card.icon size={18} className={card.textCor} />
               </div>
-              {card.filtro && <ChevronRight size={14} className="text-white/60" />}
+              <ChevronRight size={14} className="text-white/60" />
             </div>
             <p className={`text-2xl font-bold ${card.textCor} mb-0.5`}>{card.valor}</p>
             <p className={`text-xs ${card.textCor} opacity-70`}>{card.label}</p>
