@@ -396,6 +396,24 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_usuario_atual)):
             {"nome": responsaveis_map.get(str(rid), "—"), "total": cnt}
             for rid, cnt in por_responsavel
         ],
+        # Métricas de conversão detalhadas
+        "conversao": {
+            "aceitas":   por_status.get("aceita", 0),
+            "recusadas": por_status.get("recusada", 0),
+            "canceladas": por_status.get("cancelada", 0),
+            "arquivadas": por_status.get("arquivada", 0),
+            "em_andamento": sum(
+                por_status.get(s, 0) for s in
+                ["rascunho","em_revisao","aprovada","enviada_cliente",
+                 "visualizada","adequacao_solicitada","adequada_reenviada"]
+            ),
+            "taxa_fechamento": taxa_conversao,
+            # Propostas que precisaram de revisão (versao_atual > 1)
+            "com_revisao": db.query(func.count(Proposta.id)).filter(
+                Proposta.versao_atual > 1
+            ).scalar() or 0,
+            "total_decididas": aceitas + recusadas + por_status.get("cancelada", 0),
+        },
     }
 
 

@@ -137,11 +137,11 @@ export default function DashboardPage() {
           {
             label: "Taxa de Conversão",
             valor: pct(resumo?.taxa_conversao || 0),
-            sub: "Aceitas vs recusadas",
+            sub: "Aceitas vs recusadas · clique para análise completa",
             icon: DollarSign,
             cor: "from-indigo-700 to-indigo-500",
             textCor: "text-white",
-            rota: "/propostas",
+            rota: "/analytics",
           },
         ].map(card => (
           <div key={card.label}
