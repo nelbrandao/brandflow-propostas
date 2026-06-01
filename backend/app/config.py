@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://propostas_nhb:propostas2026@localhost:5432/propostas_nhb"
     secret_key: str = "dev-secret-key-change-in-production-min32chars!"
     algorithm: str = "HS256"
-    access_token_expire_minutes: int = 480
+    access_token_expire_minutes: int = 10080  # 7 dias
     frontend_url: str = "http://localhost:3000"
 
     escritorio_nome: str = "N.H. Brandão Advocacia"

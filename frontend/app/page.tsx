@@ -27,11 +27,19 @@ function SSOHandler() {
           }));
           router.replace("/dashboard");
         })
-        .catch(() => router.replace("/login"));
+        .catch(() => {
+          // SSO falhou (token expirado) → volta ao portal para fazer login novamente
+          window.location.href = "https://sistema.nhbadvocacia.com.br/login";
+        });
       return;
     }
 
-    router.replace(localStorage.getItem("nhb_token") ? "/dashboard" : "/login");
+    // Sem SSO: token local válido → dashboard; senão → portal
+    if (localStorage.getItem("nhb_token")) {
+      router.replace("/dashboard");
+    } else {
+      window.location.href = "https://sistema.nhbadvocacia.com.br/login";
+    }
   }, [router, params]);
 
   return null;
