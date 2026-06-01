@@ -3,12 +3,13 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/ui/Sidebar";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   useEffect(() => {
-    if (!localStorage.getItem("nhb_token")) router.replace("/login");
-  }, [router]);
-
+    if (!localStorage.getItem("nhb_token")) {
+      window.location.href = "https://sistema.nhbadvocacia.com.br/login";
+    }
+  }, []);
   return (
     <div className="flex min-h-screen">
       <Sidebar />

@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listarClientes } from "@/lib/api";
-import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { Search, Plus, Users, Building2, User } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -34,7 +33,6 @@ export default function ClientesPage() {
   const pesquisar = (e: React.FormEvent) => { e.preventDefault(); carregar(); };
 
   return (
-    <ProtectedLayout>
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -68,8 +66,8 @@ export default function ClientesPage() {
         <div className="flex gap-2">
           {[
             { val: "",   label: "Todos" },
-            { val: "pf", label: "Pessoa Física" },
-            { val: "pj", label: "Pessoa Jurídica" },
+            { val: "pf", label: "Pessoa FÃ­sica" },
+            { val: "pj", label: "Pessoa JurÃ­dica" },
           ].map(op => (
             <button key={op.val} onClick={() => setTipo(op.val)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -95,7 +93,7 @@ export default function ClientesPage() {
           <>
             <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-3 bg-brand-900 text-white text-xs font-semibold uppercase tracking-wide">
               <div className="col-span-1"></div>
-              <div className="col-span-4">Nome / Razão Social</div>
+              <div className="col-span-4">Nome / RazÃ£o Social</div>
               <div className="col-span-3">Documento</div>
               <div className="col-span-2">Contato</div>
               <div className="col-span-2">Localidade</div>
@@ -113,12 +111,12 @@ export default function ClientesPage() {
                   </div>
                   <div className="col-span-4">
                     <p className="text-sm font-semibold text-brand-900">{c.nome_display}</p>
-                    <p className="text-xs text-gray-400">{c.tipo_pessoa === "pj" ? "Pessoa Jurídica" : "Pessoa Física"}</p>
+                    <p className="text-xs text-gray-400">{c.tipo_pessoa === "pj" ? "Pessoa JurÃ­dica" : "Pessoa FÃ­sica"}</p>
                   </div>
                   <div className="col-span-3 text-xs text-gray-600 font-mono">{c.documento_display}</div>
-                  <div className="col-span-2 text-xs text-gray-600">{c.whatsapp || c.email || "—"}</div>
+                  <div className="col-span-2 text-xs text-gray-600">{c.whatsapp || c.email || "â€”"}</div>
                   <div className="col-span-2 text-xs text-gray-600">
-                    {[c.cidade, c.estado].filter(Boolean).join(", ") || "—"}
+                    {[c.cidade, c.estado].filter(Boolean).join(", ") || "â€”"}
                   </div>
                 </div>
               ))}
@@ -127,7 +125,7 @@ export default function ClientesPage() {
         )}
       </div>
 
-      {/* Modal de novo cliente — simplificado para abertura via wizard */}
+      {/* Modal de novo cliente â€” simplificado para abertura via wizard */}
       {modalAberto && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm text-center">
@@ -149,6 +147,5 @@ export default function ClientesPage() {
         </div>
       )}
     </div>
-    </ProtectedLayout>
   );
 }

@@ -1,7 +1,6 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import Link from "next/link";
 import {
   buscarProposta, mudarStatusProposta, novaVersaoProposta,
@@ -167,7 +166,6 @@ export default function PropostaPage() {
   const totalHonorarios = proposta.pagamentos?.reduce((acc: number, p: any) => acc + p.valor, 0) || 0;
 
   return (
-    <ProtectedLayout>
     <div className="p-6 max-w-5xl mx-auto">
       {/* Breadcrumb e header */}
       <div className="flex items-start gap-4 mb-6">
@@ -442,6 +440,5 @@ export default function PropostaPage() {
         </div>
       </div>
     </div>
-    </ProtectedLayout>
   );
 }

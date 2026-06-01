@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { listarCatalogo, mudarStatusServico } from "@/lib/api";
 import { BookOpen, Plus, Eye, EyeOff } from "lucide-react";
-import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
@@ -27,7 +26,7 @@ export default function CatalogoPage() {
       const r = await listarCatalogo(params);
       setServicos(r.data);
     } catch {
-      toast.error("Erro ao carregar catálogo");
+      toast.error("Erro ao carregar catÃ¡logo");
     } finally {
       setCarregando(false);
     }
@@ -38,7 +37,7 @@ export default function CatalogoPage() {
   const toggleStatus = async (s: any) => {
     try {
       await mudarStatusServico(s.id, s.status === "ativo" ? "inativo" : "ativo");
-      toast.success(s.status === "ativo" ? "Serviço inativado" : "Serviço ativado");
+      toast.success(s.status === "ativo" ? "ServiÃ§o inativado" : "ServiÃ§o ativado");
       carregar();
     } catch {
       toast.error("Erro ao alterar status");
@@ -46,16 +45,15 @@ export default function CatalogoPage() {
   };
 
   return (
-    <ProtectedLayout>
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-brand-900">Catálogo de Serviços</h1>
-          <p className="text-gray-500 text-xs mt-0.5">Serviços jurídicos disponíveis para propostas</p>
+          <h1 className="text-xl font-bold text-brand-900">CatÃ¡logo de ServiÃ§os</h1>
+          <p className="text-gray-500 text-xs mt-0.5">ServiÃ§os jurÃ­dicos disponÃ­veis para propostas</p>
         </div>
         <a href="/catalogo/novo"
           className="flex items-center gap-2 bg-brand-700 hover:bg-brand-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm">
-          <Plus size={16} /> Novo Serviço
+          <Plus size={16} /> Novo ServiÃ§o
         </a>
       </div>
 
@@ -63,14 +61,14 @@ export default function CatalogoPage() {
       <div className="bg-white rounded-xl shadow-sm border border-brand-300/30 p-4 mb-5 flex flex-wrap gap-3 items-center">
         <select value={areaFiltro} onChange={e => setAreaFiltro(e.target.value)}
           className="text-sm border border-brand-300 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-700">
-          <option value="">Todas as áreas</option>
+          <option value="">Todas as Ã¡reas</option>
           {areas.map(a => <option key={a} value={a}>{a}</option>)}
         </select>
         <select value={tipoFiltro} onChange={e => setTipoFiltro(e.target.value)}
           className="text-sm border border-brand-300 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-700">
           <option value="">Todos os tipos</option>
           <option value="recorrente">Recorrente</option>
-          <option value="especifico">Específico</option>
+          <option value="especifico">EspecÃ­fico</option>
           <option value="ambos">Ambos</option>
         </select>
         <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer ml-auto">
@@ -78,7 +76,7 @@ export default function CatalogoPage() {
             className="rounded border-brand-300 text-brand-700" />
           Mostrar inativos
         </label>
-        <span className="text-xs text-gray-400">{servicos.length} serviço(s)</span>
+        <span className="text-xs text-gray-400">{servicos.length} serviÃ§o(s)</span>
       </div>
 
       {/* Lista */}
@@ -88,7 +86,7 @@ export default function CatalogoPage() {
         ) : servicos.length === 0 ? (
           <div className="bg-white rounded-xl p-12 text-center">
             <BookOpen size={40} className="mx-auto text-brand-300 mb-3" />
-            <p className="text-gray-500 text-sm">Nenhum serviço no catálogo.</p>
+            <p className="text-gray-500 text-sm">Nenhum serviÃ§o no catÃ¡logo.</p>
           </div>
         ) : servicos.map(s => (
           <div key={s.id}
@@ -111,7 +109,7 @@ export default function CatalogoPage() {
                   <p className="text-xs text-gray-600 line-clamp-2">{s.descricao_cliente}</p>
                 )}
                 {s.percentual_exito_padrao > 0 && (
-                  <p className="text-xs text-gray-400 mt-1">Êxito padrão: {s.percentual_exito_padrao}%</p>
+                  <p className="text-xs text-gray-400 mt-1">ÃŠxito padrÃ£o: {s.percentual_exito_padrao}%</p>
                 )}
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -134,6 +132,5 @@ export default function CatalogoPage() {
         ))}
       </div>
     </div>
-    </ProtectedLayout>
   );
 }

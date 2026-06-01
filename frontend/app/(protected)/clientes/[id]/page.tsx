@@ -1,7 +1,6 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import Link from "next/link";
 import { buscarClientePorId, propostasDoCliente } from "@/lib/api";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -33,7 +32,6 @@ export default function ClienteDetailPage() {
   const isPJ = cliente.tipo_pessoa === "pj";
 
   return (
-    <ProtectedLayout>
     <div className="p-6 max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
@@ -185,6 +183,5 @@ export default function ClienteDetailPage() {
         </div>
       </div>
     </div>
-    </ProtectedLayout>
   );
 }

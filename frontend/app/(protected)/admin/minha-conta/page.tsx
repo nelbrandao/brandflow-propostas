@@ -1,7 +1,6 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { me } from "@/lib/api";
-import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import api from "@/lib/api";
 import { User, Key, Check } from "lucide-react";
 import toast from "react-hot-toast";
@@ -19,7 +18,7 @@ export default function MinhaContaPage() {
 
   const trocarSenha = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (senha.nova !== senha.confirmar) { toast.error("As senhas não conferem."); return; }
+    if (senha.nova !== senha.confirmar) { toast.error("As senhas nÃ£o conferem."); return; }
     if (senha.nova.length < 6) { toast.error("A nova senha deve ter pelo menos 6 caracteres."); return; }
     setSalvando(true);
     try {
@@ -34,11 +33,10 @@ export default function MinhaContaPage() {
   };
 
   return (
-    <ProtectedLayout>
     <div className="p-6 max-w-2xl mx-auto">
       <h1 className="text-xl font-bold text-brand-900 mb-6">Minha Conta</h1>
 
-      {/* Informações do usuário */}
+      {/* InformaÃ§Ãµes do usuÃ¡rio */}
       <div className="bg-white rounded-xl border border-brand-300/30 shadow-sm p-6 mb-5">
         <div className="flex items-center gap-4 mb-5">
           <div className="w-14 h-14 bg-brand-900 rounded-full flex items-center justify-center">
@@ -58,10 +56,10 @@ export default function MinhaContaPage() {
             <p>{usuario?.perfil_label}</p>
           </div>
           <div className="bg-brand-50 rounded-lg p-3">
-            <p className="font-semibold text-brand-900 text-sm mb-0.5">Último Acesso</p>
+            <p className="font-semibold text-brand-900 text-sm mb-0.5">Ãšltimo Acesso</p>
             <p>{usuario?.ultimo_acesso
               ? new Date(usuario.ultimo_acesso).toLocaleString("pt-BR")
-              : "—"}</p>
+              : "â€”"}</p>
           </div>
         </div>
       </div>
@@ -74,7 +72,7 @@ export default function MinhaContaPage() {
         </div>
         <form onSubmit={trocarSenha} className="space-y-3">
           {[
-            { key: "nova",      label: "Nova senha",         placeholder: "Mínimo 6 caracteres" },
+            { key: "nova",      label: "Nova senha",         placeholder: "MÃ­nimo 6 caracteres" },
             { key: "confirmar", label: "Confirmar nova senha", placeholder: "Repita a nova senha" },
           ].map(f => (
             <div key={f.key}>
@@ -94,6 +92,5 @@ export default function MinhaContaPage() {
         </form>
       </div>
     </div>
-    </ProtectedLayout>
   );
 }
