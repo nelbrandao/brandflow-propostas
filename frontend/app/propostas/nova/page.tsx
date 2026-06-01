@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  listarResponsaveis, buscarClientes, criarCliente,
+  listarResponsaveis, buscarClientes, buscarClientePorId, criarCliente,
   listarCatalogo, criarProposta, gerarPropostaIA,
 } from "@/lib/api";
 import { Check, ChevronRight, ChevronLeft, User, Building2, Plus, X, Search, Sparkles, Loader2 } from "lucide-react";
