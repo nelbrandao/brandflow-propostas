@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { historicoProposta } from "@/lib/api";
 import { ArrowLeft, Clock, GitBranch } from "lucide-react";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { getStatusLabel } from "@/components/ui/StatusBadge";
 import toast from "react-hot-toast";
 
@@ -30,6 +31,7 @@ export default function HistoricoPage() {
   }, [id]);
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => router.back()} className="p-1.5 hover:bg-brand-300/30 rounded-lg transition-colors">
@@ -102,5 +104,6 @@ export default function HistoricoPage() {
         </div>
       </div>
     </div>
+    </ProtectedLayout>
   );
 }

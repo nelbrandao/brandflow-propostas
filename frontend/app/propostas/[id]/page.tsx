@@ -212,38 +212,55 @@ export default function PropostaPage() {
         </div>
       </div>
 
-      {/* Ações de status */}
-      {acoes.length > 0 && (
-        <div className="bg-white rounded-xl border border-brand-300/30 shadow-sm p-4 mb-5 flex flex-wrap gap-2 items-center">
-          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mr-2">Ações:</span>
-          {acoes.map(acao => (
-            <button key={acao.status}
-              onClick={() => mudarStatus(acao.status)}
-              disabled={atualizando}
-              className={clsx(
-                "flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60",
-                acao.cor === "green"   && "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200",
-                acao.cor === "blue"    && "bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200",
-                acao.cor === "indigo"  && "bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200",
-                acao.cor === "orange"  && "bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200",
-                acao.cor === "red"     && "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200",
-                acao.cor === "cyan"    && "bg-cyan-50 text-cyan-700 hover:bg-cyan-100 border border-cyan-200",
-                acao.cor === "gray"    && "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200",
-                acao.cor === "slate"   && "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200",
-              )}>
-              <acao.icon size={13} /> {acao.label}
-            </button>
-          ))}
+      {/* Barra de status — sempre visível */}
+      <div className="bg-white rounded-xl border border-brand-300/30 shadow-sm p-4 mb-5 flex flex-wrap gap-3 items-center">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status atual:</span>
+          <StatusBadge status={proposta.status} />
+        </div>
+
+        <div className="flex items-center gap-2 ml-auto flex-wrap">
+          {/* Seletor de status */}
+          {proposta.status !== "aceita" && proposta.status !== "arquivada" && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-400">Alterar para:</span>
+              <select
+                disabled={atualizando}
+                defaultValue=""
+                onChange={async (e) => {
+                  if (!e.target.value) return;
+                  const novoStatus = e.target.value;
+                  e.target.value = "";
+                  await mudarStatus(novoStatus);
+                }}
+                className="border border-brand-300 rounded-lg px-3 py-1.5 text-xs font-medium text-brand-900 bg-white focus:outline-none focus:border-brand-700 cursor-pointer disabled:opacity-60"
+              >
+                <option value="">Selecionar...</option>
+                <option value="rascunho">Rascunho</option>
+                <option value="em_revisao">Em Revisão</option>
+                <option value="aprovada">Aprovada internamente</option>
+                <option value="enviada_cliente">Enviada ao Cliente</option>
+                <option value="visualizada">Visualizada pelo Cliente</option>
+                <option value="aceita">Aceita</option>
+                <option value="adequacao_solicitada">Adequação Solicitada</option>
+                <option value="adequada_reenviada">Adequada e Reenviada</option>
+                <option value="recusada">Recusada</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="arquivada">Arquivada</option>
+              </select>
+              {atualizando && <span className="text-xs text-gray-400">Salvando...</span>}
+            </div>
+          )}
 
           {/* Link de aceite */}
           {(proposta.status === "enviada_cliente" || proposta.status === "adequada_reenviada") && (
             <button onClick={gerarLink}
-              className="flex items-center gap-1.5 bg-brand-700 text-white hover:bg-brand-900 px-3 py-2 rounded-lg text-xs font-semibold transition-all ml-auto">
+              className="flex items-center gap-1.5 bg-brand-700 text-white hover:bg-brand-900 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
               <Send size={13} /> Gerar Link de Aceite
             </button>
           )}
         </div>
-      )}
+      </div>
 
       {/* Link de aceite gerado */}
       {linkAceite && (

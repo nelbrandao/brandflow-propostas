@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import {
   listarResponsaveis, buscarClientes, buscarClientePorId, criarCliente,
   listarCatalogo, criarProposta, gerarPropostaIA,
@@ -1153,8 +1154,10 @@ function NovaPropostaContent() {
 
 export default function NovaPropostaPage() {
   return (
-    <Suspense>
-      <NovaPropostaContent />
-    </Suspense>
+    <ProtectedLayout>
+      <Suspense>
+        <NovaPropostaContent />
+      </Suspense>
+    </ProtectedLayout>
   );
 }

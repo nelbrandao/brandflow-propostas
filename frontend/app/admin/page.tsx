@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { Users, Key, BookOpen, Shield } from "lucide-react";
 
 const cards = [
@@ -25,6 +26,7 @@ const cards = [
 
 export default function AdminPage() {
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-4xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
         <Shield size={22} className="text-brand-700" />
@@ -56,5 +58,6 @@ export default function AdminPage() {
         </p>
       </div>
     </div>
+    </ProtectedLayout>
   );
 }
