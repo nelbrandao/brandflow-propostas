@@ -1,0 +1,13 @@
+{
+  "name": "BrandFlow Propostas",
+  "short_name": "BrandFlow",
+  "description": "BrandFlow Propostas — Sistema interno de propostas de honorários advocatícios",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#1F3864",
+  "theme_color": "#1F3864",
+  "icons": [
+    { "src": "/logo-nhb-transparent.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo-nhb-transparent.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
