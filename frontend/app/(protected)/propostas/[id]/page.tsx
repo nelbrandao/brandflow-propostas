@@ -11,7 +11,7 @@ import StatusBadge, { getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   ArrowLeft, Download, Send, RefreshCw, Copy,
   CheckCircle, XCircle, Archive, Edit, History, User, FileText,
-  MessageCircle, Mail, FileSignature,
+  MessageCircle, Mail, FileSignature, ScrollText, X as XIcon,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -80,6 +80,31 @@ export default function PropostaPage() {
   };
 
   const [baixandoContrato, setBaixandoContrato] = useState(false);
+  const [baixandoProc, setBaixandoProc] = useState(false);
+  const [modalProc, setModalProc] = useState(false);
+  const [advSel, setAdvSel] = useState({ nelson: true, joao: false, diego: false, amanda: false });
+
+  const baixarProcuracao = async () => {
+    setBaixandoProc(true);
+    setModalProc(false);
+    try {
+      const ids = Object.entries(advSel).filter(([,v]) => v).map(([k]) => k).join(",") || "nelson";
+      const token = localStorage.getItem("nhb_token");
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const r = await fetch(`${API_URL}/api/propostas/${id}/procuracao?advogados=${ids}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error();
+      const blob = await r.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url; a.download = `Procuracao_${proposta?.numero || id}.pdf`;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Erro ao gerar procuração.");
+    } finally { setBaixandoProc(false); }
+  };
 
   const baixarContrato = async () => {
     setBaixandoContrato(true);
@@ -221,11 +246,18 @@ export default function PropostaPage() {
             <Mail size={14} /> E-mail
           </button>
           {proposta.status === "aceita" && (
-            <button onClick={baixarContrato} disabled={baixandoContrato}
-              title="Gerar Contrato de Honorários"
-              className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
-              <FileSignature size={14} /> {baixandoContrato ? "Gerando..." : "Contrato"}
-            </button>
+            <>
+              <button onClick={baixarContrato} disabled={baixandoContrato}
+                title="Gerar Contrato de Honorários"
+                className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
+                <FileSignature size={14} /> {baixandoContrato ? "Gerando..." : "Contrato"}
+              </button>
+              <button onClick={() => setModalProc(true)} disabled={baixandoProc}
+                title="Gerar Procuração"
+                className="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
+                <ScrollText size={14} /> {baixandoProc ? "Gerando..." : "Procuração"}
+              </button>
+            </>
           )}
           <Link href={`/propostas/${id}/historico`}
             className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
@@ -470,5 +502,51 @@ export default function PropostaPage() {
         </div>
       </div>
     </div>
+
+    {/* Modal seleção de advogados para procuração */}
+    {modalProc && (
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="font-bold text-brand-900 text-base">Gerar Procuração</h3>
+            <button onClick={() => setModalProc(false)} className="p-1.5 hover:bg-gray-100 rounded-lg">
+              <XIcon size={16} className="text-gray-500" />
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 mb-4">Selecione os advogados que constarão na procuração:</p>
+          <div className="space-y-2 mb-6">
+            {[
+              { id: "nelson",  label: "Dr. Nelson H. S. Brandão",    oab: "OAB/PR 93.834",  padrao: true  },
+              { id: "joao",   label: "Dr. João A. da Cruz Junior",  oab: "OAB/PR 116.597", padrao: false },
+              { id: "diego",  label: "Dr. Diego Carneiro Bastos",    oab: "OAB/PR 117.897", padrao: false },
+              { id: "amanda", label: "Dra. Amanda R. dos Anjos",     oab: "OAB/PR 98.505",  padrao: false },
+            ].map(adv => (
+              <label key={adv.id} className="flex items-center gap-3 p-3 rounded-xl border border-brand-300/50 cursor-pointer hover:bg-brand-50 transition-colors">
+                <input type="checkbox"
+                  checked={(advSel as any)[adv.id]}
+                  disabled={adv.padrao}
+                  onChange={e => setAdvSel(p => ({ ...p, [adv.id]: e.target.checked }))}
+                  className="rounded border-brand-300 text-brand-700 w-4 h-4" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-brand-900">{adv.label}</p>
+                  <p className="text-[10px] text-gray-400">{adv.oab}{adv.padrao ? " (padrão)" : ""}</p>
+                </div>
+                {(advSel as any)[adv.id] && <CheckIcon size={14} className="text-brand-700 shrink-0" />}
+              </label>
+            ))}
+          </div>
+          <div className="flex gap-3">
+            <button onClick={() => setModalProc(false)}
+              className="flex-1 border border-brand-300 text-brand-700 py-2.5 rounded-xl text-sm font-semibold hover:border-brand-700 transition-all">
+              Cancelar
+            </button>
+            <button onClick={baixarProcuracao}
+              className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-xl text-sm font-semibold transition-all">
+              Gerar PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
   );
 }

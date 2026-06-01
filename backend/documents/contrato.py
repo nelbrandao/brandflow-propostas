@@ -25,6 +25,7 @@ CW = W - ML - MR
 ADVOGADO = {
     "nome":         "Nelson Henrique Silva Brandão",
     "qualificacao": "brasileiro, casado, advogado",
+    "cpf":          "029.086.619-77",
     "oab":          "OAB/PR nº 93.834",
     "endereco":     "Rua Juvenal Borges de Macedo, nº 99, Mediterrâneo, Londrina – PR",
     "email":        "contato@nhbrandao.adv.br",

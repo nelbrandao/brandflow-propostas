@@ -680,6 +680,30 @@ def mensagem_whatsapp(pid: str, db: Session = Depends(get_db), _=Depends(get_usu
 from documents.brand_config import BRAND
 
 
+@router.get("/{pid}/procuracao")
+def gerar_procuracao(
+    pid: str,
+    advogados: str = "nelson",  # IDs separados por vírgula: nelson,joao,diego,amanda
+    db: Session = Depends(get_db),
+    _=Depends(get_usuario_atual),
+):
+    """Gera a procuração em PDF para a proposta."""
+    from documents.procuracao import gerar_procuracao_pdf
+
+    p = _carregar_proposta(db, pid)
+    data = _ser_proposta(p)
+
+    advogados_ids = [a.strip() for a in advogados.split(",") if a.strip()]
+    pdf_bytes = gerar_procuracao_pdf(data, advogados_ids)
+
+    nome = f"Procuracao_{p.numero}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nome}"'},
+    )
+
+
 @router.get("/{pid}/contrato")
 def gerar_contrato(
     pid: str,
