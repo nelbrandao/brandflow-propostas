@@ -9,10 +9,32 @@ P = PerfilAcesso
 
 
 def get_usuario_atual(token: dict = Depends(verificar_token), db: Session = Depends(get_db)):
+    from models.usuario import Usuario
+    from auth.users import hash_senha
+    from datetime import datetime, timezone
+
     email = token.get("sub")
     usuario = buscar_usuario_por_email(db, email)
-    if not usuario or not usuario.ativo:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuário não encontrado ou inativo")
+
+    # SSO: se o token é válido mas o usuário não existe, cria automaticamente
+    if not usuario:
+        perfil = token.get("perfil", PerfilAcesso.advogado)
+        usuario = Usuario(
+            email=email,
+            nome=email.split("@")[0].replace(".", " ").title(),
+            senha_hash=hash_senha("sso-user-no-direct-login"),
+            perfil=perfil if perfil in PerfilAcesso.TODOS else PerfilAcesso.advogado,
+            ativo=True,
+        )
+        db.add(usuario)
+        db.commit()
+        db.refresh(usuario)
+
+    if not usuario.ativo:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuário inativo")
+
+    usuario.ultimo_acesso = datetime.now(timezone.utc)
+    db.commit()
     return usuario
 
 
