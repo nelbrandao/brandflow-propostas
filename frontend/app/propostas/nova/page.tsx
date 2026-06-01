@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   listarResponsaveis, buscarClientes, criarCliente,
   listarCatalogo, criarProposta, gerarPropostaIA,
@@ -68,8 +68,9 @@ const em5dias = () => {
 };
 
 // ── Componente principal ──────────────────────────────────────────────────────
-export default function NovaPropostaPage() {
+function NovaPropostaContent() {
   const router = useRouter();
+  const params = useSearchParams();
   const [step, setStep] = useState<Step>(1);
   const [salvando, setSalvando] = useState(false);
   const [gerandoIA, setGerandoIA] = useState(false);
@@ -144,6 +145,17 @@ export default function NovaPropostaPage() {
   useEffect(() => {
     listarResponsaveis().then(r => setResponsaveisDisponiveis(r.data));
     listarCatalogo().then(r => setCatalogoServicos(r.data));
+
+    // Pré-carregar cliente se vier da página do cliente (?cliente_id=xxx)
+    const clienteId = params.get("cliente_id");
+    if (clienteId) {
+      buscarClientePorId(clienteId)
+        .then(r => {
+          setClienteExistente(r.data);
+          setModoCliente("buscar");
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // ── Step 1: busca de cliente ────────────────────────────────────────────────
@@ -1136,5 +1148,13 @@ export default function NovaPropostaPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function NovaPropostaPage() {
+  return (
+    <Suspense>
+      <NovaPropostaContent />
+    </Suspense>
   );
 }

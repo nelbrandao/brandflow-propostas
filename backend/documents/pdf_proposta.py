@@ -20,7 +20,7 @@ from reportlab.pdfgen.canvas import Canvas
 from documents.brand_config import BRAND, get_logo_path, FORMA_PAGAMENTO_LABELS, BASE_CALCULO_LABELS
 
 W, H = A4
-ML, MR, MT, MB = 2.0 * cm, 2.0 * cm, 2.2 * cm, 2.0 * cm
+ML, MR, MT, MB = 2.0 * cm, 2.0 * cm, 3.5 * cm, 2.0 * cm  # MT maior para o header
 CW = W - ML - MR
 
 # ── PALETA NHB ────────────────────────────────────────────────────────────────
@@ -115,10 +115,41 @@ class _Canvas(Canvas):
         total = len(self._saved)
         for i, state in enumerate(self._saved, 1):
             self.__dict__.update(state)
-            if i > 1:  # sem rodapé na capa
+            if i > 1:  # capa não tem header/footer
+                self._draw_header()
                 self._draw_footer(i, total)
             Canvas.showPage(self)
         Canvas.save(self)
+
+    def _draw_header(self):
+        """Cabeçalho discreto com logo e nome em todas as páginas de conteúdo."""
+        self.saveState()
+        # Fundo navy fino no topo
+        self.setFillColor(NAVY)
+        self.rect(0, H - 14 * mm, W, 14 * mm, fill=1, stroke=0)
+        # Linha dourada abaixo do header
+        self.setStrokeColor(GOLD)
+        self.setLineWidth(0.8)
+        self.line(0, H - 14 * mm, W, H - 14 * mm)
+
+        # Logo no header
+        logo = get_logo_path()
+        if logo:
+            try:
+                self.drawImage(logo, ML, H - 12 * mm,
+                               width=2.8 * cm, height=1.0 * cm,
+                               preserveAspectRatio=True, mask='auto')
+            except Exception:
+                pass
+
+        # Nome do escritório
+        self.setFont("Helvetica-Bold", 8)
+        self.setFillColor(WHITE)
+        self.drawString(ML + 3.2 * cm, H - 7 * mm, BRAND["nome"])
+        self.setFont("Helvetica", 7)
+        self.setFillColor(GOLD_LT)
+        self.drawString(ML + 3.2 * cm, H - 10 * mm, "Proposta de Honorários e Prestação de Serviços Jurídicos")
+        self.restoreState()
 
     def _draw_footer(self, pg, total):
         self.saveState()
