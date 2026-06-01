@@ -309,11 +309,93 @@ def listar(
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db), _=Depends(get_usuario_atual)):
     from sqlalchemy import func
-    total = db.query(func.count(Proposta.id)).scalar()
-    por_status = db.query(Proposta.status, func.count(Proposta.id)).group_by(Proposta.status).all()
+    from datetime import date, timedelta
+
+    hoje = date.today()
+    em_3_dias = hoje + timedelta(days=3)
+
+    # Contagem por status
+    por_status_raw = db.query(Proposta.status, func.count(Proposta.id)).group_by(Proposta.status).all()
+    por_status = {s: n for s, n in por_status_raw}
+    total = sum(por_status.values())
+
+    # Valor total em pipeline (propostas ativas, excluindo canceladas/arquivadas/recusadas)
+    status_ativos = ["rascunho", "em_revisao", "aprovada", "enviada_cliente",
+                     "visualizada", "adequacao_solicitada", "adequada_reenviada"]
+    from models.proposta import PropostaPagamento
+    valor_pipeline = db.query(func.sum(PropostaPagamento.valor)).join(
+        Proposta, PropostaPagamento.proposta_id == Proposta.id
+    ).filter(Proposta.status.in_(status_ativos)).scalar() or 0
+
+    # Valor aceito (contratos fechados)
+    valor_aceito = db.query(func.sum(PropostaPagamento.valor)).join(
+        Proposta, PropostaPagamento.proposta_id == Proposta.id
+    ).filter(Proposta.status == "aceita").scalar() or 0
+
+    # Taxa de conversão: aceitas / (aceitas + recusadas)
+    aceitas = por_status.get("aceita", 0)
+    recusadas = por_status.get("recusada", 0)
+    total_decididas = aceitas + recusadas
+    taxa_conversao = round((aceitas / total_decididas * 100) if total_decididas > 0 else 0, 1)
+
+    # Propostas vencendo em 3 dias (e não arquivadas/canceladas/aceitas)
+    status_excluir = ["aceita", "cancelada", "arquivada", "recusada"]
+    vencendo = db.query(func.count(Proposta.id)).filter(
+        Proposta.data_validade <= em_3_dias,
+        Proposta.data_validade >= hoje,
+        Proposta.status.notin_(status_excluir),
+    ).scalar() or 0
+
+    # Propostas já expiradas (vencidas e não fechadas)
+    expiradas = db.query(func.count(Proposta.id)).filter(
+        Proposta.data_validade < hoje,
+        Proposta.status.notin_(status_excluir),
+    ).scalar() or 0
+
+    # Últimas 5 propostas criadas (recentes)
+    recentes = db.query(Proposta).options(
+        selectinload(Proposta.cliente),
+    ).filter(
+        Proposta.status.notin_(["arquivada", "cancelada"])
+    ).order_by(Proposta.criado_em.desc()).limit(5).all()
+
+    # Propostas por responsável (top 4)
+    por_responsavel = db.query(
+        PropostaResponsavel.responsavel_id,
+        func.count(PropostaResponsavel.id)
+    ).filter(PropostaResponsavel.eh_principal == True).group_by(
+        PropostaResponsavel.responsavel_id
+    ).order_by(func.count(PropostaResponsavel.id).desc()).limit(4).all()
+
+    from models.responsavel import Responsavel
+    responsavel_ids = [str(rid) for rid, _ in por_responsavel]
+    responsaveis_map = {
+        str(r.id): r.nome_curto or r.nome
+        for r in db.query(Responsavel).filter(Responsavel.id.in_(responsavel_ids)).all()
+    }
+
     return {
         "total": total,
-        "por_status": {s: n for s, n in por_status},
+        "por_status": por_status,
+        "valor_pipeline": float(valor_pipeline),
+        "valor_aceito": float(valor_aceito),
+        "taxa_conversao": taxa_conversao,
+        "vencendo_em_3_dias": vencendo,
+        "expiradas": expiradas,
+        "recentes": [
+            {
+                "id": str(p.id),
+                "numero": p.numero,
+                "status": p.status,
+                "cliente": p.cliente.nome_display if p.cliente else "—",
+                "criado_em": p.criado_em.isoformat() if p.criado_em else None,
+            }
+            for p in recentes
+        ],
+        "por_responsavel": [
+            {"nome": responsaveis_map.get(str(rid), "—"), "total": cnt}
+            for rid, cnt in por_responsavel
+        ],
     }
 
 

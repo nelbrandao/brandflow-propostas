@@ -1,8 +1,10 @@
 """
 BrandFlow Propostas — Gerador de PDF Premium
-N.H. Brandão Advocacia
-Design institucional: Navy #0f1f3d + Gold #c9a84c
-Foco: qualidade do serviço, solução e parceria — honorários em segundo plano.
+N.H. Brandão Advocacia · Londrina — PR
+
+Identidade visual: Navy #0f1f3d + Dourado #c9a84c
+Filosofia: clareza, elegância, sobriedade institucional.
+O foco é o cliente e a solução — não o preço.
 """
 import io
 from datetime import date
@@ -20,91 +22,103 @@ from reportlab.pdfgen.canvas import Canvas
 from documents.brand_config import BRAND, get_logo_path, FORMA_PAGAMENTO_LABELS, BASE_CALCULO_LABELS
 
 W, H = A4
-ML, MR, MT, MB = 2.0 * cm, 2.0 * cm, 3.5 * cm, 2.0 * cm  # MT maior para o header
-CW = W - ML - MR
+ML  = 2.2 * cm   # margem esquerda
+MR  = 2.0 * cm   # margem direita
+MT  = 3.2 * cm   # margem topo (reserva para header nas páginas de conteúdo)
+MB  = 2.2 * cm   # margem base
+CW  = W - ML - MR   # largura do conteúdo
 
-# ── PALETA NHB ────────────────────────────────────────────────────────────────
-NAVY    = colors.Color(0.059, 0.122, 0.239)   # #0f1f3d — cor oficial NHB
-NAVY2   = colors.Color(0.090, 0.165, 0.318)   # #17294f — navy médio
-GOLD    = colors.Color(0.788, 0.659, 0.298)   # #c9a84c — dourado NHB
-GOLD_LT = colors.Color(0.910, 0.820, 0.565)   # versão clara do ouro
-WHITE   = colors.white
-GRAY    = colors.Color(0.42, 0.45, 0.50)
-GRAY_LT = colors.Color(0.94, 0.95, 0.96)
-TEXT    = colors.Color(0.12, 0.15, 0.22)
-BLUE_LT = colors.Color(0.85, 0.89, 0.95)
+# ── PALETA ────────────────────────────────────────────────────────────────────
+NAVY     = colors.Color(0.059, 0.122, 0.239)   # #0f1f3d
+NAVY_MD  = colors.Color(0.100, 0.180, 0.330)   # variante média
+GOLD     = colors.Color(0.788, 0.659, 0.298)   # #c9a84c
+GOLD_LT  = colors.Color(0.918, 0.847, 0.612)   # ouro claro
+WHITE    = colors.white
+OFF_WHITE= colors.Color(0.975, 0.975, 0.975)
+GRAY_DK  = colors.Color(0.35, 0.38, 0.42)
+GRAY     = colors.Color(0.52, 0.55, 0.59)
+GRAY_LT  = colors.Color(0.93, 0.94, 0.95)
+TEXT     = colors.Color(0.10, 0.13, 0.20)
+NAVY_LT  = colors.Color(0.82, 0.87, 0.94)      # azul claro para linhas
 
 # ── FORMATAÇÃO ────────────────────────────────────────────────────────────────
-brl = lambda v: "R$ {:,.2f}".format(float(v or 0)).replace(",", "X").replace(".", ",").replace("X", ".")
-fmt_data = lambda d: (d.strftime("%d/%m/%Y") if hasattr(d, "strftime") else
-                      (str(d)[:10].replace("-", "/")[::-1].replace("/",".",2)[::-1] if d else "—"))
+brl = lambda v: "R$ {:,.2f}".format(float(v or 0)).replace(",","X").replace(".",",").replace("X",".")
+_dt = lambda d: (d.strftime("%d/%m/%Y") if hasattr(d,"strftime")
+                 else (str(d)[:10].replace("-","/")[::-1].replace("/",".",2)[::-1] if d else "—"))
 
 
 # ── ESTILOS ───────────────────────────────────────────────────────────────────
-def estilos():
-    return {
-        # Capa
-        "capa_escritorio": ParagraphStyle("capa_escritorio",
-            fontName="Helvetica", fontSize=9, textColor=GOLD_LT,
-            alignment=TA_CENTER, spaceAfter=2, letterSpacing=2),
+def _st():
+    """Dicionário de estilos tipográficos."""
+    base = {
+        # ── CAPA
+        "capa_pre": ParagraphStyle("capa_pre",
+            fontName="Helvetica", fontSize=8, textColor=GOLD_LT,
+            alignment=TA_CENTER, letterSpacing=3, spaceAfter=0),
         "capa_titulo": ParagraphStyle("capa_titulo",
-            fontName="Helvetica-Bold", fontSize=24, leading=30,
-            textColor=WHITE, alignment=TA_CENTER, spaceAfter=4),
-        "capa_subtitulo": ParagraphStyle("capa_subtitulo",
-            fontName="Helvetica", fontSize=11, leading=16,
-            textColor=colors.Color(0.80, 0.88, 0.96), alignment=TA_CENTER),
+            fontName="Helvetica-Bold", fontSize=22, leading=28,
+            textColor=WHITE, alignment=TA_CENTER, spaceAfter=6),
+        "capa_sub": ParagraphStyle("capa_sub",
+            fontName="Helvetica", fontSize=10, leading=15,
+            textColor=colors.Color(0.78,0.87,0.96), alignment=TA_CENTER),
         "capa_label": ParagraphStyle("capa_label",
-            fontName="Helvetica", fontSize=7.5, textColor=colors.Color(0.55, 0.68, 0.82),
-            alignment=TA_CENTER, spaceAfter=1, spaceBefore=5, letterSpacing=1.5),
+            fontName="Helvetica", fontSize=7, textColor=colors.Color(0.50,0.65,0.82),
+            alignment=TA_LEFT, letterSpacing=1.5, spaceBefore=8, spaceAfter=1),
         "capa_valor": ParagraphStyle("capa_valor",
-            fontName="Helvetica-Bold", fontSize=13, leading=17,
-            textColor=WHITE, alignment=TA_CENTER, spaceAfter=3),
-        # Seções
-        "sec": ParagraphStyle("sec",
-            fontName="Helvetica-Bold", fontSize=8.5,
-            textColor=WHITE, letterSpacing=1.0),
-        # Corpo
-        "corpo": ParagraphStyle("corpo",
+            fontName="Helvetica-Bold", fontSize=11, leading=15,
+            textColor=WHITE, alignment=TA_LEFT, spaceAfter=0),
+        # ── ABERTURA
+        "abertura": ParagraphStyle("abertura",
+            fontName="Helvetica-Oblique", fontSize=10, leading=17,
+            textColor=GRAY_DK, alignment=TA_JUSTIFY,
+            leftIndent=8, rightIndent=8, spaceAfter=4),
+        # ── SEÇÕES
+        "sec_label": ParagraphStyle("sec_label",
+            fontName="Helvetica-Bold", fontSize=7, textColor=GRAY,
+            letterSpacing=2, spaceAfter=4, spaceBefore=2),
+        # ── CORPO
+        "h3": ParagraphStyle("h3",
+            fontName="Helvetica-Bold", fontSize=10.5, leading=14,
+            textColor=NAVY, spaceAfter=3),
+        "body": ParagraphStyle("body",
             fontName="Helvetica", fontSize=9.5, leading=15,
             textColor=TEXT, alignment=TA_JUSTIFY, spaceAfter=5),
-        "corpo_bold": ParagraphStyle("corpo_bold",
-            fontName="Helvetica-Bold", fontSize=9.5, leading=14,
-            textColor=NAVY, spaceAfter=4),
+        "body_l": ParagraphStyle("body_l",
+            fontName="Helvetica", fontSize=9.5, leading=15,
+            textColor=TEXT, alignment=TA_LEFT, spaceAfter=5),
         "item": ParagraphStyle("item",
-            fontName="Helvetica", fontSize=9.2, leading=14.5,
-            textColor=TEXT, leftIndent=8, spaceAfter=3),
+            fontName="Helvetica", fontSize=9.2, leading=14,
+            textColor=TEXT, leftIndent=10, spaceAfter=2.5),
         "nota": ParagraphStyle("nota",
             fontName="Helvetica-Oblique", fontSize=8.5, leading=13,
-            textColor=GRAY, alignment=TA_JUSTIFY, spaceAfter=4),
-        "abertura": ParagraphStyle("abertura",
-            fontName="Helvetica-Oblique", fontSize=10.5, leading=18,
-            textColor=TEXT, alignment=TA_JUSTIFY,
-            spaceAfter=6, leftIndent=10, rightIndent=10),
+            textColor=GRAY, alignment=TA_JUSTIFY, spaceAfter=3),
         "destaque": ParagraphStyle("destaque",
-            fontName="Helvetica-Bold", fontSize=10.5, leading=16,
-            textColor=NAVY, spaceAfter=4),
-        # Tabela
-        "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=8.5,
+            fontName="Helvetica-Bold", fontSize=9.5, leading=14,
+            textColor=NAVY, spaceAfter=3),
+        # ── TABELAS
+        "th": ParagraphStyle("th", fontName="Helvetica-Bold", fontSize=8,
             textColor=WHITE, alignment=TA_CENTER),
         "td": ParagraphStyle("td", fontName="Helvetica", fontSize=8.5,
             textColor=TEXT, alignment=TA_CENTER),
         "td_l": ParagraphStyle("td_l", fontName="Helvetica", fontSize=8.5,
             textColor=TEXT, alignment=TA_LEFT),
-        "rodape": ParagraphStyle("rodape",
-            fontName="Helvetica", fontSize=7, textColor=GRAY, alignment=TA_CENTER),
-        "ouro_label": ParagraphStyle("ouro_label",
-            fontName="Helvetica-Bold", fontSize=8, textColor=NAVY,
-            alignment=TA_CENTER, letterSpacing=1),
-        "honorario_nota": ParagraphStyle("honorario_nota",
-            fontName="Helvetica-Oblique", fontSize=9, leading=14,
-            textColor=GRAY, alignment=TA_JUSTIFY, spaceAfter=3),
+        "td_bold": ParagraphStyle("td_bold", fontName="Helvetica-Bold", fontSize=8.5,
+            textColor=TEXT, alignment=TA_CENTER),
+        # ── METADADOS CLIENTE
+        "meta_label": ParagraphStyle("meta_label",
+            fontName="Helvetica", fontSize=7.5, textColor=GRAY,
+            letterSpacing=0.5),
+        "meta_valor": ParagraphStyle("meta_valor",
+            fontName="Helvetica-Bold", fontSize=9.5,
+            textColor=TEXT, spaceAfter=2),
     }
+    return base
 
 
-# ── CANVAS COM RODAPÉ ─────────────────────────────────────────────────────────
+# ── CANVAS COM HEADER/FOOTER ──────────────────────────────────────────────────
 class _Canvas(Canvas):
-    def __init__(self, *args, **kwargs):
-        Canvas.__init__(self, *args, **kwargs)
+    def __init__(self, *args, **kw):
+        Canvas.__init__(self, *args, **kw)
         self._saved = []
 
     def showPage(self):
@@ -113,157 +127,155 @@ class _Canvas(Canvas):
 
     def save(self):
         total = len(self._saved)
-        for i, state in enumerate(self._saved, 1):
+        for pg, state in enumerate(self._saved, 1):
             self.__dict__.update(state)
-            if i > 1:  # capa não tem header/footer
-                self._draw_header()
-                self._draw_footer(i, total)
+            if pg > 1:
+                self._header()
+                self._footer(pg, total)
             Canvas.showPage(self)
         Canvas.save(self)
 
-    def _draw_header(self):
-        """Cabeçalho discreto com nome e linha dourada em todas as páginas de conteúdo."""
+    def _header(self):
+        """Header nas páginas de conteúdo: linha dourada + logo + escritório."""
         self.saveState()
-        # Fundo navy no topo
-        self.setFillColor(NAVY)
-        self.rect(0, H - 12 * mm, W, 12 * mm, fill=1, stroke=0)
-        # Linha dourada abaixo do header
+        # Linha dourada fina no topo
         self.setStrokeColor(GOLD)
-        self.setLineWidth(0.6)
-        self.line(0, H - 12 * mm, W, H - 12 * mm)
-
-        # Logo no header — tamanho controlado para não distorcer
+        self.setLineWidth(1.2)
+        self.line(0, H - 1.2 * cm, W, H - 1.2 * cm)
+        # Faixa navy topo
+        self.setFillColor(NAVY)
+        self.rect(0, H - 2.8 * cm, W, 1.6 * cm, fill=1, stroke=0)
+        # Logo
         logo = get_logo_path()
-        logo_x = ML
         if logo:
             try:
-                # Calcular tamanho mantendo proporção dentro de uma área fixa
                 from reportlab.lib.utils import ImageReader
-                img_reader = ImageReader(logo)
-                iw, ih = img_reader.getSize()
-                max_h = 8 * mm
-                max_w = 3.5 * cm
-                ratio = min(max_w / iw, max_h / ih)
-                draw_w = iw * ratio
-                draw_h = ih * ratio
-                y_pos = H - 12 * mm + (12 * mm - draw_h) / 2
-                self.drawImage(logo, logo_x, y_pos,
-                               width=draw_w, height=draw_h, mask='auto')
-                logo_x = ML + draw_w + 4 * mm
+                ir = ImageReader(logo)
+                iw, ih = ir.getSize()
+                max_h = 1.0 * cm
+                max_w = 3.0 * cm
+                r = min(max_w / iw, max_h / ih)
+                dw, dh = iw * r, ih * r
+                y0 = H - 2.8 * cm + (1.6 * cm - dh) / 2
+                self.drawImage(logo, ML, y0, width=dw, height=dh, mask="auto")
+                x_text = ML + dw + 0.4 * cm
             except Exception:
-                pass
-
-        # Nome do escritório no header
-        y_center = H - 6.5 * mm
-        self.setFont("Helvetica-Bold", 8.5)
+                x_text = ML
+        else:
+            x_text = ML
+        # Nome do escritório
+        y_mid = H - 2.8 * cm + 0.55 * cm
+        self.setFont("Helvetica-Bold", 8)
         self.setFillColor(WHITE)
-        self.drawString(logo_x, y_center + 1 * mm, BRAND["nome"])
+        self.drawString(x_text, y_mid + 0.18 * cm, BRAND["nome"])
         self.setFont("Helvetica", 7)
         self.setFillColor(GOLD_LT)
-        self.drawString(logo_x, y_center - 3 * mm, "Proposta de Honorários · Prestação de Serviços Jurídicos")
+        self.drawString(x_text, y_mid - 0.25 * cm,
+                        "Proposta de Honorários e Prestação de Serviços Jurídicos")
         self.restoreState()
 
-    def _draw_footer(self, pg, total):
+    def _footer(self, pg, total):
+        """Rodapé com linha ouro + dados + numeração."""
         self.saveState()
-        # Linha dourada fina
         self.setStrokeColor(GOLD)
         self.setLineWidth(0.5)
-        self.line(ML, MB - 1.5 * mm, W - MR, MB - 1.5 * mm)
-        self.setFont("Helvetica", 6.8)
+        self.line(ML, MB - 1.2 * mm, W - MR, MB - 1.2 * mm)
+        self.setFont("Helvetica", 6.5)
         self.setFillColor(GRAY)
-        rodape = f"{BRAND['nome']}  ·  {BRAND['homepage']}  ·  {BRAND['email']}"
-        self.drawString(ML, MB - 6 * mm, rodape)
-        self.drawRightString(W - MR, MB - 6 * mm, f"Página {pg} de {total}")
+        rodape = (f"{BRAND['nome']}  ·  {BRAND['email']}  ·  "
+                  f"{BRAND['whatsapp']}  ·  {BRAND['homepage']}")
+        self.drawString(ML, MB - 5.5 * mm, rodape)
+        self.setFont("Helvetica-Bold", 6.5)
+        self.setFillColor(NAVY)
+        self.drawRightString(W - MR, MB - 5.5 * mm, f"{pg} / {total}")
         self.restoreState()
 
 
 # ── HELPERS ───────────────────────────────────────────────────────────────────
-def _sp(n=4): return Spacer(1, n * mm)
+def _sp(n=4):
+    return Spacer(1, n * mm)
 
-def _linha_ouro(espaco=6):
-    return HRFlowable(width="100%", thickness=0.8, color=GOLD,
-                      spaceAfter=espaco * mm, spaceBefore=0)
+def _ouro(w="100%", thick=0.8, before=0, after=5):
+    return HRFlowable(width=w, thickness=thick, color=GOLD,
+                      spaceBefore=before * mm, spaceAfter=after * mm)
 
-def _linha_leve():
-    return HRFlowable(width="100%", thickness=0.3, color=BLUE_LT,
-                      spaceAfter=5 * mm, spaceBefore=0)
+def _leve(w="100%", after=5):
+    return HRFlowable(width=w, thickness=0.3, color=NAVY_LT,
+                      spaceBefore=0, spaceAfter=after * mm)
 
 def _secao(titulo: str, st: dict):
-    t = Table([[Paragraph(titulo.upper(), st["sec"])]], colWidths=[CW])
-    t.setStyle(TableStyle([
-        ("BACKGROUND",    (0,0),(-1,-1), NAVY),
-        ("TOPPADDING",    (0,0),(-1,-1), 5.5),
-        ("BOTTOMPADDING", (0,0),(-1,-1), 5.5),
-        ("LEFTPADDING",   (0,0),(-1,-1), 10),
-        ("RIGHTPADDING",  (0,0),(-1,-1), 10),
-    ]))
-    return t
+    """Cabeçalho de seção minimalista: linha ouro + label em cinza maiúsculo."""
+    return KeepTogether([
+        _ouro(thick=1.0, before=4, after=2),
+        Paragraph(titulo.upper(), st["sec_label"]),
+    ])
 
 
 # ── CAPA ──────────────────────────────────────────────────────────────────────
 def _capa(data: dict, st: dict) -> Table:
     els = []
+    # Logo
     logo = get_logo_path()
     if logo:
         try:
             from reportlab.lib.utils import ImageReader
-            img_reader = ImageReader(logo)
-            iw, ih = img_reader.getSize()
-            # Manter proporção dentro de 6cm x 2.5cm
-            max_w = 6 * cm
-            max_h = 2.5 * cm
-            ratio = min(max_w / iw, max_h / ih)
-            img = Image(logo, width=iw * ratio, height=ih * ratio)
+            ir = ImageReader(logo)
+            iw, ih = ir.getSize()
+            r = min((5.5 * cm) / iw, (2.2 * cm) / ih)
+            img = Image(logo, width=iw * r, height=ih * r)
             img.hAlign = "CENTER"
             els.append(img)
         except Exception:
-            els.append(Paragraph("<b>NHB</b>", ParagraphStyle("logo_txt",
-                fontName="Helvetica-Bold", fontSize=42, textColor=GOLD,
-                alignment=TA_CENTER)))
-    els.append(_sp(8))
-    els.append(Paragraph(BRAND["nome"].upper(), st["capa_escritorio"]))
+            pass
     els.append(_sp(10))
-    els.append(HRFlowable(width="50%", thickness=1.5, color=GOLD, hAlign="CENTER", spaceAfter=0))
-    els.append(_sp(8))
+    # Linha dourada
+    els.append(HRFlowable(width="45%", thickness=1.5, color=GOLD,
+                           hAlign="CENTER", spaceAfter=0, spaceBefore=0))
+    els.append(_sp(9))
+    # Título
     els.append(Paragraph("PROPOSTA DE HONORÁRIOS", st["capa_titulo"]))
-    els.append(Paragraph("e Prestação de Serviços Jurídicos", st["capa_subtitulo"]))
-    els.append(_sp(8))
-    els.append(HRFlowable(width="50%", thickness=1.5, color=GOLD, hAlign="CENTER", spaceAfter=0))
-    els.append(_sp(16))
-
-    # Grid de metadados
+    els.append(Paragraph("Prestação de Serviços Jurídicos", st["capa_sub"]))
+    els.append(_sp(9))
+    els.append(HRFlowable(width="45%", thickness=1.5, color=GOLD,
+                           hAlign="CENTER", spaceAfter=0, spaceBefore=0))
+    els.append(_sp(18))
+    # Grid de metadados — 2 colunas
     numero   = data.get("numero", "—")
     versao   = data.get("versao_atual", 1)
     cliente  = data.get("cliente", {})
-    validade = fmt_data(data.get("data_validade"))
-    hoje_str = date.today().strftime("%d/%m/%Y")
     area     = data.get("area_juridica") or "—"
+    validade = _dt(data.get("data_validade"))
+    hoje     = date.today().strftime("%d/%m/%Y")
 
-    def cel(lbl, val):
-        return [Paragraph(lbl.upper(), st["capa_label"]),
-                Paragraph(str(val) or "—", st["capa_valor"])]
+    def _cel(lab, val):
+        return [Paragraph(lab.upper(), st["capa_label"]),
+                Paragraph(str(val) if val else "—", st["capa_valor"])]
 
-    grid = Table([
-        [cel("Proposta", f"{numero}  ·  V{versao}"),   cel("Data", hoje_str)],
-        [cel("Cliente",  cliente.get("nome_display","—")), cel("Área", area)],
-        [cel("Documento", cliente.get("documento_display","—")), cel("Válida até", validade)],
-    ], colWidths=[CW*0.62, CW*0.38])
-    grid.setStyle(TableStyle([
-        ("BACKGROUND",    (0,0),(-1,-1), colors.Color(0.07,0.14,0.26)),
-        ("TOPPADDING",    (0,0),(-1,-1), 8),
-        ("BOTTOMPADDING", (0,0),(-1,-1), 8),
+    grid_data = [
+        [_cel("Proposta", f"{numero} · Versão {versao}"),
+         _cel("Data de Emissão", hoje)],
+        [_cel("Cliente", cliente.get("nome_display", "—")),
+         _cel("Área Jurídica", area)],
+        [_cel("Documento", cliente.get("documento_display", "—")),
+         _cel("Válida até", validade)],
+    ]
+    g = Table(grid_data, colWidths=[CW * 0.60, CW * 0.40])
+    g.setStyle(TableStyle([
+        ("BACKGROUND",    (0,0),(-1,-1), colors.Color(0.06,0.12,0.25)),
+        ("TOPPADDING",    (0,0),(-1,-1), 9),
+        ("BOTTOMPADDING", (0,0),(-1,-1), 9),
         ("LEFTPADDING",   (0,0),(-1,-1), 14),
         ("RIGHTPADDING",  (0,0),(-1,-1), 14),
-        ("LINEBELOW",     (0,0),(-1,-2), 0.3, colors.Color(0.20,0.35,0.55)),
-        ("LINEBETWEEN",   (0,0),(0,-1),  0.3, colors.Color(0.20,0.35,0.55)),
+        ("LINEBELOW",     (0,0),(-1,-2), 0.3, colors.Color(0.18,0.32,0.52)),
+        ("LINEBETWEEN",   (0,0),(0,-1),  0.3, colors.Color(0.18,0.32,0.52)),
     ]))
-    els.append(grid)
-
+    els.append(g)
+    # Capa com fundo navy
     capa = Table([[els]], colWidths=[CW])
     capa.setStyle(TableStyle([
         ("BACKGROUND",    (0,0),(-1,-1), NAVY),
-        ("TOPPADDING",    (0,0),(-1,-1), 40),
-        ("BOTTOMPADDING", (0,0),(-1,-1), 40),
+        ("TOPPADDING",    (0,0),(-1,-1), 42),
+        ("BOTTOMPADDING", (0,0),(-1,-1), 42),
         ("LEFTPADDING",   (0,0),(-1,-1), 20),
         ("RIGHTPADDING",  (0,0),(-1,-1), 20),
     ]))
@@ -271,288 +283,261 @@ def _capa(data: dict, st: dict) -> Table:
 
 
 # ── ABERTURA ──────────────────────────────────────────────────────────────────
-def _abertura(st):
+def _abertura(st: dict) -> list:
     return [
-        _sp(5),
+        _sp(6),
         Paragraph(
             "Conforme reunião realizada e após análise preliminar das informações apresentadas, "
-            "encaminhamos a presente <b>Proposta de Honorários e Prestação de Serviços Jurídicos</b>. "
-            "Este documento apresenta o escopo completo da nossa atuação, as etapas do trabalho "
-            "e as condições para formalização da parceria.",
+            "apresentamos a presente <b>Proposta de Honorários e Prestação de Serviços Jurídicos</b>. "
+            "Este documento descreve o escopo da atuação, as etapas do trabalho proposto e "
+            "as condições para formalização da parceria.",
             st["abertura"]
         ),
-        _sp(3),
+        _sp(2),
     ]
 
 
 # ── CLIENTE ───────────────────────────────────────────────────────────────────
-def _bloco_cliente(data: dict, st: dict):
+def _cliente(data: dict, st: dict) -> list:
     c = data.get("cliente", {})
-    rows = [r for r in [
+    campos = [
         ("Nome / Razão Social", c.get("nome_display")),
-        ("CPF / CNPJ",         c.get("documento_display")),
-        ("E-mail",             c.get("email")),
-        ("WhatsApp",           c.get("whatsapp")),
-        ("Localidade", ", ".join(filter(None,[c.get("cidade"),c.get("estado")]))),
-    ] if r[1]]
-    if not rows: return []
-
-    t = Table([[Paragraph(f"<b>{k}</b>", st["corpo_bold"]),
-                Paragraph(v, st["corpo"])] for k,v in rows],
-              colWidths=[CW*0.30, CW*0.70])
+        ("Documento",           c.get("documento_display")),
+        ("E-mail",              c.get("email")),
+        ("WhatsApp / Telefone", c.get("whatsapp")),
+        ("Localidade",          ", ".join(filter(None, [c.get("cidade"), c.get("estado")]))),
+    ]
+    campos = [(k, v) for k, v in campos if v]
+    if not campos:
+        return []
+    # Grid 2 colunas
+    rows = []
+    for i in range(0, len(campos), 2):
+        par = campos[i:i+2]
+        row = []
+        for k, v in par:
+            row.append([Paragraph(k.upper(), st["meta_label"]),
+                        Paragraph(v, st["meta_valor"])])
+        if len(row) == 1:
+            row.append(["", ""])
+        rows.append(row[0] + row[1])
+    t = Table(rows, colWidths=[CW * 0.22, CW * 0.28, CW * 0.22, CW * 0.28])
     t.setStyle(TableStyle([
-        ("ROWBACKGROUNDS", (0,0),(-1,-1), [GRAY_LT, WHITE]),
+        ("ROWBACKGROUNDS", (0,0),(-1,-1), [OFF_WHITE, WHITE]),
         ("TOPPADDING",    (0,0),(-1,-1), 5),
-        ("BOTTOMPADDING", (0,0),(-1,-1), 5),
-        ("LEFTPADDING",   (0,0),(-1,-1), 8),
-        ("RIGHTPADDING",  (0,0),(-1,-1), 8),
-        ("LINEBELOW",     (0,0),(-1,-2), 0.3, BLUE_LT),
-        ("BOX",           (0,0),(-1,-1), 0.5, BLUE_LT),
+        ("BOTTOMPADDING", (0,0),(-1,-1), 4),
+        ("LEFTPADDING",   (0,0),(-1,-1), 6),
+        ("RIGHTPADDING",  (0,0),(-1,-1), 6),
+        ("LINEBELOW",     (0,0),(-1,-2), 0.3, NAVY_LT),
+        ("BOX",           (0,0),(-1,-1), 0.5, NAVY_LT),
     ]))
-    return [_secao("Dados do Cliente", st), _sp(3), t, _sp(6)]
+    return [_secao("Dados do Cliente", st), _sp(2), t, _sp(5)]
 
 
 # ── RESPONSÁVEIS ──────────────────────────────────────────────────────────────
-def _bloco_responsaveis(data: dict, st: dict):
+def _responsaveis(data: dict, st: dict) -> list:
     resp = data.get("responsaveis", [])
-    if not resp: return []
+    if not resp:
+        return []
     linhas = []
     for r in sorted(resp, key=lambda x: not x.get("eh_principal")):
-        marcador = "★" if r.get("eh_principal") else "•"
-        linhas.append(Paragraph(
-            f"{marcador}  <b>{r.get('nome','')}</b>  ·  {r.get('oab','')}",
-            st["corpo"]
-        ))
-    return [_secao("Equipe Responsável", st), _sp(3), *linhas, _sp(6)]
+        marca = "★ " if r.get("eh_principal") else "    "
+        txt = f"{marca}<b>{r.get('nome','')}</b>  ·  <font color='#52596B'>{r.get('oab','')}</font>"
+        linhas.append(Paragraph(txt, st["body_l"]))
+    return [_secao("Equipe Responsável pela Proposta", st), _sp(2), *linhas, _sp(5)]
 
 
 # ── SERVIÇOS ──────────────────────────────────────────────────────────────────
-def _bloco_servicos(data: dict, st: dict):
-    servicos = data.get("servicos", [])
-    story = [_secao("Serviços e Escopo da Atuação", st), _sp(3)]
-
+def _servicos(data: dict, st: dict) -> list:
+    svcs = data.get("servicos", [])
+    story = [_secao("Serviços e Escopo da Atuação", st), _sp(2)]
     if data.get("resumo_demanda"):
         story += [
-            Paragraph("<b>Contexto da Demanda</b>", st["corpo_bold"]),
-            Paragraph(data["resumo_demanda"], st["corpo"]),
+            Paragraph("Contexto da Demanda", st["h3"]),
+            Paragraph(data["resumo_demanda"], st["body"]),
             _sp(4),
         ]
-
-    for i, s in enumerate(servicos, 1):
+    for i, s in enumerate(svcs, 1):
         nome = s.get("nome_servico", "")
         desc = s.get("descricao", "")
         area = s.get("area_juridica", "")
-
-        header = f"<b>{i}. {nome}</b>"
-        if area:
-            header += f"  <font color='#1a4080' size='8'>[{area}]</font>"
-
-        bloco = [Paragraph(header, st["corpo_bold"])]
-        if desc:
-            bloco.append(Paragraph(desc, st["corpo"]))
-        bloco.append(_sp(2))
-        story.append(KeepTogether(bloco))
-
-    if data.get("escopo_servicos"):
-        story += [
+        tag  = f'  <font color="#52596B" size="8">[{area}]</font>' if area else ""
+        story.append(KeepTogether([
+            Paragraph(f"<b>{i}.</b>  {nome}{tag}", st["h3"]),
+            *([ Paragraph(desc, st["body"]) ] if desc else []),
             _sp(2),
-            Paragraph("<b>O que está incluído</b>", st["corpo_bold"]),
-        ]
+        ]))
+    if data.get("escopo_servicos"):
+        story += [Paragraph("O que está incluso:", st["destaque"])]
         for linha in data["escopo_servicos"].splitlines():
             if linha.strip():
-                story.append(Paragraph(f"✓  {linha.strip()}", st["item"]))
-
-    story.append(_sp(6))
+                story.append(Paragraph(f"  ✓  {linha.strip()}", st["item"]))
+    story.append(_sp(5))
     return story
 
 
-# ── ETAPAS / PROCESSO ────────────────────────────────────────────────────────
-def _bloco_processo(data: dict, st: dict):
-    """Bloco opcional que transmite profissionalismo: como trabalhamos."""
-    return [
-        _secao("Como Trabalhamos", st), _sp(3),
-        Paragraph(
-            "Nossa atuação é estruturada em etapas claras, com comunicação constante "
-            "e foco total nos seus objetivos. Cada caso recebe atenção personalizada "
-            "da equipe responsável, garantindo transparência em todas as fases do trabalho.",
-            st["corpo"]
-        ),
-        _sp(6),
-    ]
-
-
 # ── DOCUMENTOS NECESSÁRIOS ────────────────────────────────────────────────────
-def _bloco_documentos(data: dict, st: dict):
+def _documentos(data: dict, st: dict) -> list:
     docs = data.get("documentos_necessarios", "")
-    if not docs: return []
+    if not docs:
+        return []
     linhas = [l.strip() for l in docs.splitlines() if l.strip()]
-    story = [_secao("Documentos Necessários para Início", st), _sp(3)]
+    story = [_secao("Documentos para Início dos Trabalhos", st), _sp(2)]
     for l in linhas:
         story.append(Paragraph(f"→  {l}", st["item"]))
-    return story + [_sp(6)]
+    return story + [_sp(5)]
 
 
 # ── ITENS NÃO INCLUÍDOS ───────────────────────────────────────────────────────
-def _bloco_exclusoes(data: dict, st: dict):
+def _exclusoes(data: dict, st: dict) -> list:
     exc = data.get("itens_nao_incluidos", "")
-    if not exc: return []
+    if not exc:
+        return []
     linhas = [l.strip() for l in exc.splitlines() if l.strip()]
-    story = [_secao("Itens Não Incluídos", st), _sp(3)]
+    story = [_secao("Não Está Incluído nesta Proposta", st), _sp(2)]
     for l in linhas:
         story.append(Paragraph(f"•  {l}", st["item"]))
-    return story + [_sp(6)]
+    return story + [_sp(5)]
 
 
-# ── CONDIÇÕES FINANCEIRAS (discreto, no final) ────────────────────────────────
-def _bloco_condicoes(data: dict, st: dict):
+# ── CONDIÇÕES FINANCEIRAS ────────────────────────────────────────────────────
+def _financeiro(data: dict, st: dict) -> list:
     pags = data.get("pagamentos", [])
     exito = data.get("honorario_exito")
-    honorario_recorrente = data.get("honorario_recorrente")
-
-    if not pags and not exito and not honorario_recorrente:
+    rec   = data.get("honorario_recorrente")
+    if not pags and not (exito and exito.get("tem_exito")) and not (rec and rec.get("tem_recorrente")):
         return []
 
-    story = [_secao("Condições de Contratação", st), _sp(4)]
+    story = [_secao("Condições de Contratação", st), _sp(3)]
 
-    # --- Honorários iniciais ---
+    # Honorários iniciais
     if pags:
-        story.append(Paragraph("<b>Honorários Iniciais</b>", st["corpo_bold"]))
+        story.append(Paragraph("Honorários Iniciais", st["h3"]))
         total = sum(Decimal(str(p.get("valor", 0))) for p in pags)
-
-        headers = [Paragraph(t, st["th"]) for t in ["Nº", "Descrição", "Valor", "Vencimento", "Forma"]]
-        rows = [headers]
+        hrows = [[Paragraph(t, st["th"]) for t in
+                  ["Nº", "Descrição", "Valor", "Vencimento", "Forma de Pagamento"]]]
         for p in pags:
-            val = Decimal(str(p.get("valor", 0)))
-            venc = fmt_data(p.get("data_vencimento"))
+            val  = Decimal(str(p.get("valor", 0)))
+            venc = _dt(p.get("data_vencimento"))
             forma = FORMA_PAGAMENTO_LABELS.get(p.get("forma_pagamento",""), p.get("forma_pagamento","—"))
-            rows.append([
+            hrows.append([
                 Paragraph(str(p.get("numero_parcela","")), st["td"]),
                 Paragraph(p.get("descricao") or "—", st["td_l"]),
-                Paragraph(brl(val), st["td"]),
+                Paragraph(brl(val), st["td_bold"]),
                 Paragraph(venc, st["td"]),
                 Paragraph(forma, st["td"]),
             ])
-        rows.append([
+        hrows.append([
             Paragraph("", st["td"]),
-            Paragraph("<b>TOTAL</b>", st["th"]),
-            Paragraph(f"<b>{brl(total)}</b>", st["th"]),
+            Paragraph("TOTAL", st["th"]),
+            Paragraph(brl(total), st["th"]),
             Paragraph("", st["td"]),
             Paragraph("", st["td"]),
         ])
-        t = Table(rows, colWidths=[CW*.07, CW*.30, CW*.18, CW*.22, CW*.23])
+        t = Table(hrows, colWidths=[CW*.07, CW*.29, CW*.18, CW*.21, CW*.25])
         t.setStyle(TableStyle([
-            ("BACKGROUND",    (0,0),(-1,0),  NAVY),
-            ("BACKGROUND",    (0,-1),(-1,-1),NAVY2),
-            ("ROWBACKGROUNDS",(0,1),(-1,-2), [GRAY_LT,WHITE]),
-            ("TOPPADDING",    (0,0),(-1,-1), 5),
-            ("BOTTOMPADDING", (0,0),(-1,-1), 5),
-            ("LEFTPADDING",   (0,0),(-1,-1), 5),
-            ("RIGHTPADDING",  (0,0),(-1,-1), 5),
-            ("GRID",          (0,0),(-1,-1), 0.3, BLUE_LT),
+            ("BACKGROUND",    (0,0),(-1,0),   NAVY),
+            ("BACKGROUND",    (0,-1),(-1,-1), NAVY_MD),
+            ("ROWBACKGROUNDS",(0,1),(-1,-2),  [OFF_WHITE, WHITE]),
+            ("TOPPADDING",    (0,0),(-1,-1),  5),
+            ("BOTTOMPADDING", (0,0),(-1,-1),  5),
+            ("LEFTPADDING",   (0,0),(-1,-1),  5),
+            ("RIGHTPADDING",  (0,0),(-1,-1),  5),
+            ("GRID",          (0,0),(-1,-1),  0.3, NAVY_LT),
+            ("VALIGN",        (0,0),(-1,-1),  "MIDDLE"),
+            ("ROUNDEDCORNERS",(0,0),(-1,-1),  [2,2,2,2]),
+        ]))
+        story += [t, _sp(5)]
+
+    # Honorários recorrentes
+    if rec and rec.get("tem_recorrente") and rec.get("valor_mensal"):
+        story.append(Paragraph("Honorários Mensais (Assessoria Contínua)", st["h3"]))
+        val_m = float(rec.get("valor_mensal", 0))
+        dia   = rec.get("dia_vencimento", "")
+        forma = FORMA_PAGAMENTO_LABELS.get(rec.get("forma_pagamento",""), "—")
+        r_rows = [
+            [Paragraph(t, st["th"]) for t in ["Valor Mensal", "Vencimento", "Forma de Pagamento"]],
+            [Paragraph(brl(val_m), st["td_bold"]),
+             Paragraph(f"Todo dia {dia}" if dia else "A definir", st["td"]),
+             Paragraph(forma, st["td"])],
+        ]
+        tr = Table(r_rows, colWidths=[CW*.33, CW*.33, CW*.34])
+        tr.setStyle(TableStyle([
+            ("BACKGROUND",    (0,0),(-1,0), NAVY),
+            ("BACKGROUND",    (0,1),(-1,1), OFF_WHITE),
+            ("TOPPADDING",    (0,0),(-1,-1), 6),
+            ("BOTTOMPADDING", (0,0),(-1,-1), 6),
+            ("LEFTPADDING",   (0,0),(-1,-1), 8),
+            ("BOX",           (0,0),(-1,-1), 0.5, NAVY_LT),
+            ("LINEBELOW",     (0,0),(-1,0),  0.5, NAVY_LT),
             ("VALIGN",        (0,0),(-1,-1), "MIDDLE"),
         ]))
-        story.append(t)
-        story.append(_sp(5))
+        story += [tr, _sp(5)]
+        if rec.get("observacao"):
+            story.append(Paragraph(rec["observacao"], st["nota"]))
 
-    # --- Honorários recorrentes ---
-    if honorario_recorrente and honorario_recorrente.get("tem_recorrente"):
-        story.append(Paragraph("<b>Honorários Mensais</b>", st["corpo_bold"]))
-        valor_m = honorario_recorrente.get("valor_mensal", 0)
-        dia = honorario_recorrente.get("dia_vencimento", "")
-        forma = honorario_recorrente.get("forma_pagamento", "")
-        forma_label = FORMA_PAGAMENTO_LABELS.get(forma, forma)
-        obs = honorario_recorrente.get("observacao", "")
-
-        t_rec = Table([
-            [Paragraph("<b>Valor Mensal</b>", st["corpo_bold"]),
-             Paragraph("<b>Vencimento</b>", st["corpo_bold"]),
-             Paragraph("<b>Forma de Pagamento</b>", st["corpo_bold"])],
-            [Paragraph(brl(valor_m), st["corpo"]),
-             Paragraph(f"Dia {dia}" if dia else "A definir", st["corpo"]),
-             Paragraph(forma_label or "—", st["corpo"])],
-        ], colWidths=[CW*0.33, CW*0.33, CW*0.34])
-        t_rec.setStyle(TableStyle([
-            ("BACKGROUND",    (0,0),(-1,0), GRAY_LT),
-            ("TOPPADDING",    (0,0),(-1,-1), 5),
-            ("BOTTOMPADDING", (0,0),(-1,-1), 5),
-            ("LEFTPADDING",   (0,0),(-1,-1), 8),
-            ("BOX",           (0,0),(-1,-1), 0.5, BLUE_LT),
-            ("LINEBELOW",     (0,0),(-1,0),  0.5, BLUE_LT),
-        ]))
-        story.append(t_rec)
-        if obs:
-            story.append(_sp(2))
-            story.append(Paragraph(obs, st["nota"]))
-        story.append(_sp(5))
-
-    # --- Honorários de êxito (discreto, no final) ---
+    # Honorários de êxito — discreto, no final, sem destaque de percentual
     if exito and exito.get("tem_exito"):
         pct = float(exito.get("percentual", 30))
         base_key = exito.get("base_calculo", "proveito_economico")
-        base_label = BASE_CALCULO_LABELS.get(base_key, base_key)
-        base_desc = exito.get("base_calculo_descricao") or base_label
-
+        base_desc = exito.get("base_calculo_descricao") or BASE_CALCULO_LABELS.get(base_key, base_key)
         if exito.get("texto_personalizado"):
-            texto = exito["texto_personalizado"]
+            txt = exito["texto_personalizado"]
         else:
-            texto = (
-                f"Adicionalmente, serão devidos honorários de êxito de <b>{pct:.0f}%</b> "
-                f"incidentes sobre o {base_desc}, somente após a efetiva obtenção do resultado. "
-                "Não há garantia de resultado — os honorários de êxito são condicionados ao sucesso da atuação."
+            txt = (
+                f"São ainda devidos honorários de êxito, correspondentes a {pct:.0f}% "
+                f"sobre o {base_desc}, devidos exclusivamente após a efetiva obtenção "
+                "do resultado. Os honorários iniciais são devidos independentemente do desfecho."
             )
-
         story += [
-            Paragraph("<b>Honorários de Êxito</b>", st["corpo_bold"]),
-            Paragraph(texto, st["honorario_nota"]),
-            _sp(4),
+            Paragraph("Honorários de Êxito", st["h3"]),
+            Paragraph(txt, st["nota"]),
+            _sp(5),
         ]
-
     return story
 
 
 # ── VALIDADE E PRÓXIMOS PASSOS ────────────────────────────────────────────────
-def _bloco_validade(data: dict, st: dict):
+def _validade(data: dict, st: dict) -> list:
     numero  = data.get("numero", "—")
     versao  = data.get("versao_atual", 1)
-    val_str = fmt_data(data.get("data_validade"))
+    val_str = _dt(data.get("data_validade"))
     obs     = data.get("observacoes_cliente", "")
-
     story = [
-        _secao("Validade e Próximos Passos", st), _sp(3),
+        _secao("Validade e Próximos Passos", st), _sp(2),
         Paragraph(
-            f"Esta proposta (<b>{numero} — Versão {versao}</b>) é válida até <b>{val_str}</b>. "
-            "Para iniciar a parceria, basta manifestar seu aceite e nos enviar os documentos listados acima. "
-            "Nossa equipe entrará em contato para formalizar o contrato e a procuração correspondentes.",
-            st["corpo"]
+            f"Esta proposta (<b>{numero} · Versão {versao}</b>) é válida até <b>{val_str}</b>. "
+            "Ao manifestar seu aceite, nossa equipe entrará em contato para formalizar "
+            "o contrato de honorários e a procuração correspondente.",
+            st["body"]
         ),
     ]
     if obs:
-        story += [_sp(3), Paragraph("<b>Observações</b>", st["corpo_bold"]),
-                  Paragraph(obs, st["corpo"])]
-    return story + [_sp(6)]
+        story += [_sp(2), Paragraph("Observações:", st["destaque"]),
+                  Paragraph(obs, st["body"])]
+    return story + [_sp(5)]
 
 
 # ── ENCERRAMENTO ──────────────────────────────────────────────────────────────
-def _bloco_encerramento(st: dict):
+def _encerramento(st: dict) -> list:
     return [
-        _secao("N.H. Brandão Advocacia", st), _sp(4),
+        _ouro(thick=1.0, before=4, after=4),
         Paragraph(
-            "Estamos à disposição para esclarecer quaisquer dúvidas e adaptar esta proposta "
-            "às suas necessidades. Nossa prioridade é construir uma parceria sólida e eficiente.",
-            st["corpo"]
+            "Permanecemos à disposição para esclarecer dúvidas e, se necessário, "
+            "adequar os termos desta proposta. É com satisfação que apresentamos "
+            "as condições para iniciarmos esta parceria.",
+            st["body"]
         ),
-        _sp(3),
+        _sp(5),
         Paragraph(
             f"<b>{BRAND['nome']}</b><br/>"
-            f"Site: {BRAND['homepage']}<br/>"
-            f"E-mail: {BRAND['email']}<br/>"
-            f"WhatsApp: {BRAND['whatsapp']}<br/>"
-            f"Instagram: {BRAND['instagram']}",
-            st["corpo"]
+            f"{BRAND['homepage']}  ·  {BRAND['email']}  ·  {BRAND['whatsapp']}",
+            st["body_l"]
         ),
         _sp(8),
         Paragraph(
-            "Documento gerado eletronicamente pelo sistema interno BrandFlow Propostas.",
+            "Documento gerado eletronicamente pelo BrandFlow Propostas. "
+            "Todas as condições estão sujeitas à assinatura dos instrumentos correspondentes.",
             st["nota"]
         ),
     ]
@@ -563,25 +548,20 @@ def gerar_pdf_proposta(data: dict) -> bytes:
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4,
         leftMargin=ML, rightMargin=MR, topMargin=MT, bottomMargin=MB)
-    st = estilos()
+    st    = _st()
     story = []
 
     story.append(_capa(data, st))
     story.append(PageBreak())
     story += _abertura(st)
-    story += _bloco_cliente(data, st)
-    story += _bloco_responsaveis(data, st)
-    story += _bloco_servicos(data, st)
-    story += _bloco_documentos(data, st)
-
-    # Processo de trabalho — transmite profissionalismo
-    if not data.get("escopo_servicos"):
-        story += _bloco_processo(data, st)
-
-    story += _bloco_exclusoes(data, st)
-    story += _bloco_condicoes(data, st)   # financeiro discreto, no final
-    story += _bloco_validade(data, st)
-    story += _bloco_encerramento(st)
+    story += _cliente(data, st)
+    story += _responsaveis(data, st)
+    story += _servicos(data, st)
+    story += _documentos(data, st)
+    story += _exclusoes(data, st)
+    story += _financeiro(data, st)
+    story += _validade(data, st)
+    story += _encerramento(st)
 
     doc.build(story, canvasmaker=_Canvas)
     return buf.getvalue()
