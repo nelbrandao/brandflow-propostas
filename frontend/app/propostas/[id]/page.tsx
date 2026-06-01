@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import Link from "next/link";
 import {
   buscarProposta, mudarStatusProposta, novaVersaoProposta,
@@ -41,6 +42,32 @@ export default function PropostaPage() {
   const [carregando, setCarregando] = useState(true);
   const [linkAceite, setLinkAceite] = useState<string | null>(null);
   const [atualizando, setAtualizando] = useState(false);
+  const [baixandoPDF, setBaixandoPDF] = useState(false);
+
+  const baixarPDF = async () => {
+    setBaixandoPDF(true);
+    try {
+      const token = localStorage.getItem("nhb_token");
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const r = await fetch(`${API_URL}/api/propostas/${id}/pdf`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error("Erro ao gerar PDF");
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Proposta_${proposta?.numero || id}_V${proposta?.versao_atual || 1}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Erro ao gerar PDF. Tente novamente.");
+    } finally {
+      setBaixandoPDF(false);
+    }
+  };
 
   const carregar = async () => {
     try {
@@ -104,6 +131,7 @@ export default function PropostaPage() {
   const totalHonorarios = proposta.pagamentos?.reduce((acc: number, p: any) => acc + p.valor, 0) || 0;
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-5xl mx-auto">
       {/* Breadcrumb e header */}
       <div className="flex items-start gap-4 mb-6">
@@ -121,13 +149,13 @@ export default function PropostaPage() {
 
         {/* Ações */}
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          <a
-            href={pdfUrl(id)}
-            target="_blank"
-            className="flex items-center gap-1.5 bg-brand-700 hover:bg-brand-900 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all"
+          <button
+            onClick={baixarPDF}
+            disabled={baixandoPDF}
+            className="flex items-center gap-1.5 bg-brand-700 hover:bg-brand-900 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60"
           >
-            <Download size={14} /> PDF
-          </a>
+            <Download size={14} /> {baixandoPDF ? "Gerando..." : "PDF"}
+          </button>
           <Link href={`/propostas/${id}/historico`}
             className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
             <History size={14} /> Histórico
@@ -354,5 +382,6 @@ export default function PropostaPage() {
         </div>
       </div>
     </div>
+    </ProtectedLayout>
   );
 }
