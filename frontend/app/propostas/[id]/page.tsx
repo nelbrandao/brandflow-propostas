@@ -7,10 +7,12 @@ import {
   buscarProposta, mudarStatusProposta, novaVersaoProposta,
   gerarLinkAceite, pdfUrl,
 } from "@/lib/api";
+import api from "@/lib/api";
 import StatusBadge, { getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   ArrowLeft, Download, Send, RefreshCw, Copy,
   CheckCircle, XCircle, Archive, Edit, History, User, FileText,
+  MessageCircle, Mail,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -43,6 +45,40 @@ export default function PropostaPage() {
   const [linkAceite, setLinkAceite] = useState<string | null>(null);
   const [atualizando, setAtualizando] = useState(false);
   const [baixandoPDF, setBaixandoPDF] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+
+  const enviarWhatsApp = async () => {
+    setEnviando(true);
+    try {
+      const r = await api.get(`/api/propostas/${id}/mensagem-whatsapp`);
+      const { url_whatsapp, whatsapp, mensagem } = r.data;
+      if (url_whatsapp) {
+        window.open(url_whatsapp, "_blank");
+      } else if (mensagem) {
+        navigator.clipboard.writeText(mensagem);
+        toast.success("Mensagem copiada! Cliente sem WhatsApp cadastrado.");
+      }
+    } catch {
+      toast.error("Erro ao gerar mensagem.");
+    } finally { setEnviando(false); }
+  };
+
+  const enviarEmail = async () => {
+    setEnviando(true);
+    try {
+      const r = await api.get(`/api/propostas/${id}/mensagem-whatsapp`);
+      const { email, assunto_email, mensagem } = r.data;
+      if (email) {
+        const body = encodeURIComponent(mensagem);
+        const subj = encodeURIComponent(assunto_email);
+        window.open(`mailto:${email}?subject=${subj}&body=${body}`);
+      } else {
+        toast.error("Cliente não tem e-mail cadastrado.");
+      }
+    } catch {
+      toast.error("Erro ao gerar e-mail.");
+    } finally { setEnviando(false); }
+  };
 
   const baixarPDF = async () => {
     setBaixandoPDF(true);
@@ -149,12 +185,19 @@ export default function PropostaPage() {
 
         {/* Ações */}
         <div className="flex items-center gap-2 flex-wrap justify-end">
-          <button
-            onClick={baixarPDF}
-            disabled={baixandoPDF}
-            className="flex items-center gap-1.5 bg-brand-700 hover:bg-brand-900 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60"
-          >
+          <button onClick={baixarPDF} disabled={baixandoPDF}
+            className="flex items-center gap-1.5 bg-brand-700 hover:bg-brand-900 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
             <Download size={14} /> {baixandoPDF ? "Gerando..." : "PDF"}
+          </button>
+          <button onClick={enviarWhatsApp} disabled={enviando}
+            title="Enviar por WhatsApp"
+            className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
+            <MessageCircle size={14} /> WhatsApp
+          </button>
+          <button onClick={enviarEmail} disabled={enviando}
+            title="Enviar por E-mail"
+            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
+            <Mail size={14} /> E-mail
           </button>
           <Link href={`/propostas/${id}/historico`}
             className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">

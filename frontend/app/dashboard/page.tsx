@@ -35,10 +35,10 @@ export default function DashboardPage() {
   const st = resumo.por_status || {};
 
   const cards = [
-    { label: "Total de Propostas", valor: resumo.total, icon: FileText,     cor: "bg-brand-700" },
-    { label: "Enviadas ao Cliente", valor: st.enviada_cliente || 0, icon: Send, cor: "bg-indigo-600" },
-    { label: "Aceitas",            valor: st.aceita || 0,          icon: CheckCircle, cor: "bg-green-600" },
-    { label: "Aguardando Revisão", valor: (st.rascunho || 0) + (st.em_revisao || 0), icon: Clock, cor: "bg-amber-500" },
+    { label: "Total de Propostas", valor: resumo.total, icon: FileText,    cor: "bg-brand-700",  filtro: "" },
+    { label: "Enviadas ao Cliente", valor: st.enviada_cliente || 0, icon: Send, cor: "bg-indigo-600", filtro: "enviada_cliente" },
+    { label: "Aceitas",            valor: st.aceita || 0, icon: CheckCircle, cor: "bg-green-600",  filtro: "aceita" },
+    { label: "Aguardando Revisão", valor: (st.rascunho || 0) + (st.em_revisao || 0), icon: Clock, cor: "bg-amber-500", filtro: "rascunho" },
   ];
 
   return (
@@ -53,11 +53,13 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* Cards de resumo */}
+      {/* Cards de resumo — clicáveis */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {cards.map(({ label, valor, icon: Icon, cor }) => (
-          <div key={label} className="bg-white rounded-xl shadow-sm border border-brand-300/30 p-5 flex items-center gap-4">
-            <div className={`${cor} p-3 rounded-lg`}>
+        {cards.map(({ label, valor, icon: Icon, cor, filtro }) => (
+          <div key={label}
+            onClick={() => router.push(`/propostas${filtro ? `?status=${filtro}` : ""}`)}
+            className="bg-white rounded-xl shadow-sm border border-brand-300/30 p-5 flex items-center gap-4 cursor-pointer hover:border-brand-700 hover:shadow-md transition-all group">
+            <div className={`${cor} p-3 rounded-lg group-hover:opacity-90 transition-opacity`}>
               <Icon size={20} className="text-white" />
             </div>
             <div>

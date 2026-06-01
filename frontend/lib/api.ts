@@ -75,6 +75,10 @@ export const listarUsuarios = () => api.get("/api/usuarios");
 export const criarUsuario = (data: any) => api.post("/api/usuarios", data);
 export const atualizarUsuario = (id: string, data: any) => api.put(`/api/usuarios/${id}`, data);
 
+// ── Mensagem WhatsApp/Email ───────────────────────────────────────────────────
+export const mensagemWhatsApp = (id: string) =>
+  api.get(`/api/propostas/${id}/mensagem-whatsapp`);
+
 // ── IA ────────────────────────────────────────────────────────────────────────
 export const gerarPropostaIA = (data: {
   area_juridica: string;

@@ -25,8 +25,10 @@ const STEPS = [
 const ESTADOS_BR = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG",
   "PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
-const AREAS = ["Saúde","Empresarial","Tributária","Sucessões","Cível",
-  "Trabalhista","Contratual","Familiar","Previdenciário","Administrativo","Criminal","Outro"];
+const AREAS = [
+  "Multi-Serviços","Saúde","Empresarial","Tributária","Sucessões","Cível",
+  "Trabalhista","Contratual","Familiar","Previdenciário","Administrativo","Criminal","Outro"
+];
 
 const MODALIDADES = [
   { val: "presencial",       label: "Presencial" },
@@ -118,6 +120,15 @@ export default function NovaPropostaPage() {
     base_calculo_descricao: "",
     justificativa_interna: "",
     texto_personalizado: "",
+  });
+
+  // Honorários recorrentes
+  const [recorrente, setRecorrente] = useState({
+    tem_recorrente: false,
+    valor_mensal: "",
+    dia_vencimento: "10",
+    forma_pagamento: "pix",
+    observacao: "",
   });
 
   // Step 7 — Revisão
@@ -250,6 +261,11 @@ export default function NovaPropostaPage() {
         servicos: servicosSelecionados,
         pagamentos: pagamentos.map((p, i) => ({ ...p, numero_parcela: i + 1 })),
         honorario_exito: exito,
+        honorario_recorrente: recorrente.tem_recorrente ? {
+          ...recorrente,
+          valor_mensal: parseFloat(recorrente.valor_mensal) || 0,
+          dia_vencimento: parseInt(recorrente.dia_vencimento) || 10,
+        } : { tem_recorrente: false },
       };
       const r = await criarProposta(payload);
       toast.success("Proposta criada com sucesso!");
@@ -879,10 +895,61 @@ export default function NovaPropostaPage() {
           </div>
         )}
 
-        {/* ── STEP 6: HONORÁRIOS DE ÊXITO ───────────────────────────────────── */}
+        {/* ── STEP 6: HONORÁRIOS DE ÊXITO + RECORRENTES ─────────────────────── */}
         {step === 6 && (
           <div>
-            <h2 className="font-bold text-brand-900 mb-4">Honorários de Êxito</h2>
+            <h2 className="font-bold text-brand-900 mb-1">Honorários</h2>
+            <p className="text-xs text-gray-500 mb-5">Configure honorários recorrentes (mensalidade) e/ou de êxito.</p>
+
+            {/* Honorários Recorrentes */}
+            <div className="border border-brand-300/50 rounded-xl p-4 mb-6 bg-brand-50">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="font-semibold text-sm text-brand-900">Honorários Recorrentes (Mensalidade)</p>
+                  <p className="text-xs text-gray-500">Para assessorias contínuas e atendimento mensal</p>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={recorrente.tem_recorrente}
+                    onChange={e => setRecorrente(p => ({ ...p, tem_recorrente: e.target.checked }))}
+                    className="rounded border-brand-300 text-brand-700" />
+                  <span className="text-sm font-medium text-brand-900">Tem mensalidade</span>
+                </label>
+              </div>
+              {recorrente.tem_recorrente && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+                  <div className="md:col-span-1">
+                    <label className="block text-xs text-gray-500 mb-1">Valor mensal (R$)</label>
+                    <input type="number" step="0.01" min="0" value={recorrente.valor_mensal}
+                      onChange={e => setRecorrente(p => ({ ...p, valor_mensal: e.target.value }))}
+                      placeholder="0,00"
+                      className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Dia vencimento</label>
+                    <input type="number" min="1" max="31" value={recorrente.dia_vencimento}
+                      onChange={e => setRecorrente(p => ({ ...p, dia_vencimento: e.target.value }))}
+                      className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Forma de pagamento</label>
+                    <select value={recorrente.forma_pagamento}
+                      onChange={e => setRecorrente(p => ({ ...p, forma_pagamento: e.target.value }))}
+                      className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700">
+                      {FORMAS_PAGAMENTO.map(f => <option key={f.val} value={f.val}>{f.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Observação</label>
+                    <input type="text" value={recorrente.observacao}
+                      onChange={e => setRecorrente(p => ({ ...p, observacao: e.target.value }))}
+                      placeholder="Opcional"
+                      className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <h3 className="font-bold text-brand-900 mb-4">Honorários de Êxito</h3>
             <div className="flex gap-3 mb-6">
               <button onClick={() => setExito(p => ({ ...p, tem_exito: true }))}
                 className={clsx("flex-1 py-3 rounded-xl border-2 text-sm font-semibold transition-all",
