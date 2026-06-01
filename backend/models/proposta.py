@@ -106,6 +106,7 @@ class Proposta(Base):
     servicos             = relationship("PropostaServico",     back_populates="proposta", cascade="all, delete-orphan", order_by="PropostaServico.ordem")
     pagamentos           = relationship("PropostaPagamento",   back_populates="proposta", cascade="all, delete-orphan", order_by="PropostaPagamento.numero_parcela")
     honorario_exito      = relationship("PropostaHonorarioExito", back_populates="proposta", uselist=False, cascade="all, delete-orphan")
+    honorario_recorrente = relationship("PropostaHonorarioRecorrente", back_populates="proposta", uselist=False, cascade="all, delete-orphan")
     logs                 = relationship("PropostaLog",    back_populates="proposta", cascade="all, delete-orphan", order_by="PropostaLog.criado_em.desc()")
     versoes              = relationship("PropostaVersao", back_populates="proposta", cascade="all, delete-orphan", order_by="PropostaVersao.versao.desc()")
     aceite               = relationship("PropostaAceite", back_populates="proposta", uselist=False, cascade="all, delete-orphan")
@@ -172,6 +173,22 @@ class PropostaHonorarioExito(Base):
     atualizado_em           = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     proposta = relationship("Proposta", back_populates="honorario_exito")
+
+
+class PropostaHonorarioRecorrente(Base):
+    """Honorários mensais recorrentes (assessoria contínua)."""
+    __tablename__ = "proposta_honorario_recorrente"
+
+    id               = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    proposta_id      = Column(UUID(as_uuid=True), ForeignKey("propostas.id"), unique=True, nullable=False)
+    tem_recorrente   = Column(Boolean, default=False)
+    valor_mensal     = Column(Numeric(12, 2), nullable=True)
+    dia_vencimento   = Column(Integer, nullable=True)  # dia do mês: 1-31
+    forma_pagamento  = Column(String(30), nullable=True)
+    observacao       = Column(Text, nullable=True)
+    criado_em        = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    proposta = relationship("Proposta", back_populates="honorario_recorrente")
 
 
 class PropostaLog(Base):

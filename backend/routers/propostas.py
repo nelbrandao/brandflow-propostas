@@ -6,7 +6,8 @@ from database.connection import get_db
 from auth.roles import get_usuario_atual, requer_editor
 from models.proposta import (
     Proposta, PropostaResponsavel, PropostaServico, PropostaPagamento,
-    PropostaHonorarioExito, PropostaLog, PropostaVersao, PropostaAceite,
+    PropostaHonorarioExito, PropostaHonorarioRecorrente,
+    PropostaLog, PropostaVersao, PropostaAceite,
     ContadorProposta, StatusProposta,
 )
 from models.responsavel import Responsavel
@@ -55,6 +56,14 @@ class HonorarioExitoIn(BaseModel):
     texto_personalizado: Optional[str] = None
 
 
+class HonorarioRecorrenteIn(BaseModel):
+    tem_recorrente: bool = False
+    valor_mensal: Optional[Decimal] = None
+    dia_vencimento: Optional[int] = None
+    forma_pagamento: Optional[str] = None
+    observacao: Optional[str] = None
+
+
 class PropostaIn(BaseModel):
     cliente_id: str
     tipo_proposta: str = "especifico"
@@ -74,6 +83,7 @@ class PropostaIn(BaseModel):
     servicos: List[ServicoIn] = []
     pagamentos: List[PagamentoIn] = []
     honorario_exito: Optional[HonorarioExitoIn] = None
+    honorario_recorrente: Optional[HonorarioRecorrenteIn] = None
 
 
 class StatusUpdate(BaseModel):
@@ -103,6 +113,7 @@ def _carregar_proposta(db: Session, pid: str) -> Proposta:
         selectinload(Proposta.servicos),
         selectinload(Proposta.pagamentos),
         selectinload(Proposta.honorario_exito),
+        selectinload(Proposta.honorario_recorrente),
         selectinload(Proposta.logs),
         selectinload(Proposta.versoes),
         selectinload(Proposta.aceite),
@@ -205,6 +216,13 @@ def _ser_proposta(p: Proposta, resumido: bool = False) -> dict:
             "justificativa_interna": p.honorario_exito.justificativa_interna,
             "texto_personalizado": p.honorario_exito.texto_personalizado,
         } if p.honorario_exito else None,
+        "honorario_recorrente": {
+            "tem_recorrente": p.honorario_recorrente.tem_recorrente,
+            "valor_mensal": float(p.honorario_recorrente.valor_mensal) if p.honorario_recorrente.valor_mensal else None,
+            "dia_vencimento": p.honorario_recorrente.dia_vencimento,
+            "forma_pagamento": p.honorario_recorrente.forma_pagamento,
+            "observacao": p.honorario_recorrente.observacao,
+        } if p.honorario_recorrente else None,
         "logs": [
             {
                 "id": str(lg.id),
@@ -346,6 +364,9 @@ def criar(body: PropostaIn, db: Session = Depends(get_db), usuario=Depends(reque
     # Honorário de êxito
     if body.honorario_exito:
         db.add(PropostaHonorarioExito(proposta_id=p.id, **body.honorario_exito.model_dump()))
+
+    if body.honorario_recorrente:
+        db.add(PropostaHonorarioRecorrente(proposta_id=p.id, **body.honorario_recorrente.model_dump()))
 
     _registrar_log(db, p.id, usuario.id, "criou_proposta", status_novo=StatusProposta.rascunho)
     db.commit()
@@ -523,3 +544,55 @@ def gerar_link_aceite(pid: str, db: Session = Depends(get_db), usuario=Depends(r
     settings = get_settings()
     link = f"{settings.frontend_url}/aceite/{token}"
     return {"link": link, "token": str(token), "expira_em": expira.isoformat()}
+
+
+@router.get("/{pid}/mensagem-whatsapp")
+def mensagem_whatsapp(pid: str, db: Session = Depends(get_db), _=Depends(get_usuario_atual)):
+    """Gera texto formatado para envio via WhatsApp."""
+    from models.proposta import Proposta
+    from urllib.parse import quote
+
+    p = db.query(Proposta).options(
+        selectinload(Proposta.cliente),
+        selectinload(Proposta.responsaveis).selectinload(PropostaResponsavel.responsavel),
+        selectinload(Proposta.servicos),
+    ).filter(Proposta.id == pid).first()
+    if not p:
+        raise HTTPException(404, "Proposta não encontrada")
+
+    cliente = p.cliente
+    responsaveis = [pr.responsavel for pr in p.responsaveis]
+    resp_principal = next((r for r in responsaveis if any(pr.eh_principal for pr in p.responsaveis if pr.responsavel_id == r.id)), None)
+    resp_nome = resp_principal.nome_curto if resp_principal else BRAND.get("nome", "")
+    servicos_lista = ", ".join(s.nome_servico for s in p.servicos[:3])
+
+    from app.config import get_settings
+    settings = get_settings()
+
+    mensagem = (
+        f"Prezado(a) {cliente.nome_display if cliente else ''},\n\n"
+        f"Conforme nossa reunião, segue a Proposta de Honorários e Prestação de Serviços Jurídicos "
+        f"do escritório *N.H. Brandão Advocacia*.\n\n"
+        f"📋 *Proposta:* {p.numero} — Versão {p.versao_atual}\n"
+        f"⚖️ *Serviços:* {servicos_lista}\n"
+        f"👤 *Responsável:* {resp_nome}\n\n"
+        f"Ficamos à disposição para quaisquer esclarecimentos.\n\n"
+        f"_N.H. Brandão Advocacia_\n"
+        f"{BRAND.get('homepage', 'www.nhbadvocacia.com.br')}"
+    )
+    whatsapp = cliente.whatsapp.replace(" ", "").replace("-", "").replace("(","").replace(")","") if cliente and cliente.whatsapp else ""
+    if whatsapp and not whatsapp.startswith("+"):
+        whatsapp = "55" + whatsapp
+
+    url = f"https://wa.me/{whatsapp}?text={quote(mensagem)}" if whatsapp else None
+    return {
+        "mensagem": mensagem,
+        "whatsapp": whatsapp,
+        "url_whatsapp": url,
+        "email": cliente.email if cliente else None,
+        "assunto_email": f"Proposta de Honorários — {p.numero} — N.H. Brandão Advocacia",
+    }
+
+
+# Import BRAND para usar nos endpoints acima
+from documents.brand_config import BRAND

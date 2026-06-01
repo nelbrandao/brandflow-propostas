@@ -4,7 +4,7 @@ from models.cliente import Cliente
 from models.catalogo import CatalogoServico
 from models.proposta import (
     Proposta, PropostaResponsavel, PropostaServico,
-    PropostaPagamento, PropostaHonorarioExito,
+    PropostaPagamento, PropostaHonorarioExito, PropostaHonorarioRecorrente,
     PropostaLog, PropostaVersao, PropostaAceite,
     ContadorProposta, StatusProposta, TipoProposta,
     ModalidadeReuniao, FormaPagamento, BaseCalculoExito,
