@@ -11,7 +11,7 @@ import StatusBadge, { getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   ArrowLeft, Download, Send, RefreshCw, Copy,
   CheckCircle, XCircle, Archive, Edit, History, User, FileText,
-  MessageCircle, Mail, FileSignature, ScrollText, X as XIcon,
+  MessageCircle, Mail, FileSignature, ScrollText, X as XIcon, Check as CheckIcon,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
