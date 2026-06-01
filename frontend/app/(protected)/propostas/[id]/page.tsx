@@ -11,7 +11,7 @@ import StatusBadge, { getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   ArrowLeft, Download, Send, RefreshCw, Copy,
   CheckCircle, XCircle, Archive, Edit, History, User, FileText,
-  MessageCircle, Mail,
+  MessageCircle, Mail, FileSignature,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -77,6 +77,29 @@ export default function PropostaPage() {
     } catch {
       toast.error("Erro ao gerar e-mail.");
     } finally { setEnviando(false); }
+  };
+
+  const [baixandoContrato, setBaixandoContrato] = useState(false);
+
+  const baixarContrato = async () => {
+    setBaixandoContrato(true);
+    try {
+      const token = localStorage.getItem("nhb_token");
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const r = await fetch(`${API_URL}/api/propostas/${id}/contrato`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error();
+      const blob = await r.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url;
+      a.download = `Contrato_${proposta?.numero || id}_V${proposta?.versao_atual || 1}.pdf`;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Erro ao gerar contrato.");
+    } finally { setBaixandoContrato(false); }
   };
 
   const baixarPDF = async () => {
@@ -197,6 +220,13 @@ export default function PropostaPage() {
             className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
             <Mail size={14} /> E-mail
           </button>
+          {proposta.status === "aceita" && (
+            <button onClick={baixarContrato} disabled={baixandoContrato}
+              title="Gerar Contrato de Honorários"
+              className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60">
+              <FileSignature size={14} /> {baixandoContrato ? "Gerando..." : "Contrato"}
+            </button>
+          )}
           <Link href={`/propostas/${id}/historico`}
             className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
             <History size={14} /> Histórico

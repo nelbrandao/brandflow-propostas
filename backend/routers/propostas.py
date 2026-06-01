@@ -678,3 +678,27 @@ def mensagem_whatsapp(pid: str, db: Session = Depends(get_db), _=Depends(get_usu
 
 # Import BRAND para usar nos endpoints acima
 from documents.brand_config import BRAND
+
+
+@router.get("/{pid}/contrato")
+def gerar_contrato(
+    pid: str,
+    servicos: str = None,   # IDs separados por vírgula (opcional)
+    db: Session = Depends(get_db),
+    _=Depends(get_usuario_atual),
+):
+    """Gera o contrato de honorários em PDF para a proposta."""
+    from documents.contrato import gerar_contrato_pdf
+
+    p = _carregar_proposta(db, pid)
+    data = _ser_proposta(p)
+
+    servicos_ids = servicos.split(",") if servicos else None
+    pdf_bytes = gerar_contrato_pdf(data, servicos_ids)
+
+    nome = f"Contrato_{p.numero}_V{p.versao_atual}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nome}"'},
+    )
