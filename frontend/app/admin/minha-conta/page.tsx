@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { me } from "@/lib/api";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import api from "@/lib/api";
 import { User, Key, Check } from "lucide-react";
 import toast from "react-hot-toast";
@@ -33,6 +34,7 @@ export default function MinhaContaPage() {
   };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-2xl mx-auto">
       <h1 className="text-xl font-bold text-brand-900 mb-6">Minha Conta</h1>
 
@@ -92,5 +94,6 @@ export default function MinhaContaPage() {
         </form>
       </div>
     </div>
+    </ProtectedLayout>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { listarUsuarios, criarUsuario, atualizarUsuario } from "@/lib/api";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { Plus, Edit2, X, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -58,6 +59,7 @@ export default function UsuariosPage() {
   };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -163,5 +165,6 @@ export default function UsuariosPage() {
         </div>
       )}
     </div>
+    </ProtectedLayout>
   );
 }

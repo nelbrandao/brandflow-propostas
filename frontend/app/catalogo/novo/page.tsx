@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ProtectedLayout from "@/components/ui/ProtectedLayout";
 import { criarServico } from "@/lib/api";
 import { ArrowLeft, Save } from "lucide-react";
 import toast from "react-hot-toast";
@@ -43,6 +44,7 @@ export default function NovoServicoPage() {
   };
 
   return (
+    <ProtectedLayout>
     <div className="p-6 max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => router.back()} className="p-1.5 hover:bg-brand-300/30 rounded-lg transition-colors">
@@ -134,5 +136,6 @@ export default function NovoServicoPage() {
         </div>
       </div>
     </div>
+    </ProtectedLayout>
   );
 }

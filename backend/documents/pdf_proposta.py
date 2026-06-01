@@ -122,33 +122,45 @@ class _Canvas(Canvas):
         Canvas.save(self)
 
     def _draw_header(self):
-        """Cabeçalho discreto com logo e nome em todas as páginas de conteúdo."""
+        """Cabeçalho discreto com nome e linha dourada em todas as páginas de conteúdo."""
         self.saveState()
-        # Fundo navy fino no topo
+        # Fundo navy no topo
         self.setFillColor(NAVY)
-        self.rect(0, H - 14 * mm, W, 14 * mm, fill=1, stroke=0)
+        self.rect(0, H - 12 * mm, W, 12 * mm, fill=1, stroke=0)
         # Linha dourada abaixo do header
         self.setStrokeColor(GOLD)
-        self.setLineWidth(0.8)
-        self.line(0, H - 14 * mm, W, H - 14 * mm)
+        self.setLineWidth(0.6)
+        self.line(0, H - 12 * mm, W, H - 12 * mm)
 
-        # Logo no header
+        # Logo no header — tamanho controlado para não distorcer
         logo = get_logo_path()
+        logo_x = ML
         if logo:
             try:
-                self.drawImage(logo, ML, H - 12 * mm,
-                               width=2.8 * cm, height=1.0 * cm,
-                               preserveAspectRatio=True, mask='auto')
+                # Calcular tamanho mantendo proporção dentro de uma área fixa
+                from reportlab.lib.utils import ImageReader
+                img_reader = ImageReader(logo)
+                iw, ih = img_reader.getSize()
+                max_h = 8 * mm
+                max_w = 3.5 * cm
+                ratio = min(max_w / iw, max_h / ih)
+                draw_w = iw * ratio
+                draw_h = ih * ratio
+                y_pos = H - 12 * mm + (12 * mm - draw_h) / 2
+                self.drawImage(logo, logo_x, y_pos,
+                               width=draw_w, height=draw_h, mask='auto')
+                logo_x = ML + draw_w + 4 * mm
             except Exception:
                 pass
 
-        # Nome do escritório
-        self.setFont("Helvetica-Bold", 8)
+        # Nome do escritório no header
+        y_center = H - 6.5 * mm
+        self.setFont("Helvetica-Bold", 8.5)
         self.setFillColor(WHITE)
-        self.drawString(ML + 3.2 * cm, H - 7 * mm, BRAND["nome"])
+        self.drawString(logo_x, y_center + 1 * mm, BRAND["nome"])
         self.setFont("Helvetica", 7)
         self.setFillColor(GOLD_LT)
-        self.drawString(ML + 3.2 * cm, H - 10 * mm, "Proposta de Honorários e Prestação de Serviços Jurídicos")
+        self.drawString(logo_x, y_center - 3 * mm, "Proposta de Honorários · Prestação de Serviços Jurídicos")
         self.restoreState()
 
     def _draw_footer(self, pg, total):
@@ -194,16 +206,19 @@ def _capa(data: dict, st: dict) -> Table:
     logo = get_logo_path()
     if logo:
         try:
-            from PIL import Image as PILImage
-            img = Image(logo)
-            img.drawWidth = 5.5 * cm
-            img.drawHeight = 2.2 * cm
+            from reportlab.lib.utils import ImageReader
+            img_reader = ImageReader(logo)
+            iw, ih = img_reader.getSize()
+            # Manter proporção dentro de 6cm x 2.5cm
+            max_w = 6 * cm
+            max_h = 2.5 * cm
+            ratio = min(max_w / iw, max_h / ih)
+            img = Image(logo, width=iw * ratio, height=ih * ratio)
             img.hAlign = "CENTER"
             els.append(img)
         except Exception:
-            # Fallback: nome do escritório como logo
-            els.append(Paragraph("<b>N H B</b>", ParagraphStyle("logo_txt",
-                fontName="Helvetica-Bold", fontSize=36, textColor=GOLD,
+            els.append(Paragraph("<b>NHB</b>", ParagraphStyle("logo_txt",
+                fontName="Helvetica-Bold", fontSize=42, textColor=GOLD,
                 alignment=TA_CENTER)))
     els.append(_sp(8))
     els.append(Paragraph(BRAND["nome"].upper(), st["capa_escritorio"]))
