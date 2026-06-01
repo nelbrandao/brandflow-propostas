@@ -20,7 +20,7 @@ export default function Home() {
           localStorage.setItem("nhb_token", ssoToken);
           localStorage.setItem("nhb_user", JSON.stringify({
             ...r.data,
-            perfil_label: { admin: "Administrador", adv_senior: "Adv. Sênior", advogado: "Advogado", atendimento: "Atendimento", financeiro: "Financeiro", leitura: "Leitura" }[r.data.perfil] ?? r.data.perfil,
+            perfil_label: (({ admin: "Administrador", adv_senior: "Adv. Sênior", advogado: "Advogado", atendimento: "Atendimento", financeiro: "Financeiro", leitura: "Leitura" } as Record<string, string>)[r.data.perfil]) ?? r.data.perfil,
           }));
           router.replace("/dashboard");
         })
