@@ -272,8 +272,23 @@ def gerar_procuracao_pdf(proposta: dict, advogados_ids: list = None) -> bytes:
         advogados_ids = ["nelson"]
     advogados_sel = [ADVOGADOS_NHB[k] for k in advogados_ids if k in ADVOGADOS_NHB]
 
-    # ── TÍTULO ────────────────────────────────────────────────────────────────
+    # ── LOGO + TÍTULO ────────────────────────────────────────────────────────
     story.append(_sp(4))
+    from documents.brand_config import get_logo_path
+    logo = get_logo_path()
+    if logo:
+        try:
+            from reportlab.lib.utils import ImageReader
+            from reportlab.platypus import Image as RLImage
+            ir = ImageReader(logo)
+            iw, ih = ir.getSize()
+            r = min((4.5 * cm) / iw, (1.8 * cm) / ih)
+            img = RLImage(logo, width=iw*r, height=ih*r)
+            img.hAlign = "CENTER"
+            story.append(img)
+            story.append(_sp(4))
+        except Exception:
+            pass
     story.append(Paragraph("PROCURAÇÃO", st["titulo"]))
     story.append(_linha())
     story.append(_sp(2))

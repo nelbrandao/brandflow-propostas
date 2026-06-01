@@ -214,6 +214,7 @@ export default function PropostaPage() {
   const totalHonorarios = proposta.pagamentos?.reduce((acc: number, p: any) => acc + p.valor, 0) || 0;
 
   return (
+    <>
     <div className="p-6 max-w-5xl mx-auto">
       {/* Breadcrumb e header */}
       <div className="flex items-start gap-4 mb-6">
@@ -548,5 +549,6 @@ export default function PropostaPage() {
         </div>
       </div>
     )}
+    </>
   );
 }

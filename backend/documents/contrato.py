@@ -201,8 +201,23 @@ def gerar_contrato_pdf(proposta: dict, servicos_ids: list = None) -> bytes:
     else:
         servicos = todos_servicos
 
-    # ── CABEÇALHO ────────────────────────────────────────────────────────────
+    # ── CABEÇALHO COM LOGO ───────────────────────────────────────────────────
     story.append(_sp(4))
+    from documents.brand_config import get_logo_path
+    logo = get_logo_path()
+    if logo:
+        try:
+            from reportlab.lib.utils import ImageReader
+            from reportlab.platypus import Image as RLImage
+            ir = ImageReader(logo)
+            iw, ih = ir.getSize()
+            r = min((4.5 * cm) / iw, (1.8 * cm) / ih)
+            img = RLImage(logo, width=iw*r, height=ih*r)
+            img.hAlign = "CENTER"
+            story.append(img)
+            story.append(_sp(4))
+        except Exception:
+            pass
     story.append(Paragraph("CONTRATO DE PRESTAÇÃO DE SERVIÇOS", st["titulo"]))
     story.append(Paragraph("E HONORÁRIOS ADVOCATÍCIOS", st["titulo"]))
     story.append(_sp(8))
