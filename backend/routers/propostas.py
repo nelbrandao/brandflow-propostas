@@ -93,7 +93,28 @@ class StatusUpdate(BaseModel):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _proximo_numero(db: Session, ano: int) -> str:
+def _abrev_cliente(cliente) -> str:
+    """Extrai abreviação do nome do cliente para o número da proposta."""
+    import re
+    if not cliente:
+        return ""
+    nome = (getattr(cliente, "nome_completo", None) or
+            getattr(cliente, "razao_social", None) or
+            getattr(cliente, "nome_fantasia", None) or "")
+    if not nome:
+        return ""
+    # Remover palavras genéricas de PJ
+    stopwords = {"LTDA", "LTDA.", "S.A.", "SA", "ME", "EPP", "EIRELI", "S/A",
+                 "DE", "DO", "DA", "DOS", "DAS", "E", "EM", "SERVIÇOS", "COMERCIO"}
+    palavras = [p for p in nome.upper().split() if p not in stopwords and len(p) > 1]
+    if not palavras:
+        return ""
+    # Pegar primeira palavra significativa, max 10 chars, só alfanumérico
+    abrev = re.sub(r"[^A-Z0-9]", "", palavras[0])[:10]
+    return abrev if abrev else ""
+
+
+def _proximo_numero(db: Session, ano: int, cliente=None) -> str:
     with db.begin_nested():
         contador = db.execute(
             select(ContadorProposta).where(ContadorProposta.ano == ano).with_for_update()
@@ -103,7 +124,11 @@ def _proximo_numero(db: Session, ano: int) -> str:
             db.add(contador)
             db.flush()
         contador.ultimo_numero += 1
-        return f"NHB-{ano}-{contador.ultimo_numero:03d}"
+        seq = f"{contador.ultimo_numero:03d}"
+        abrev = _abrev_cliente(cliente)
+        if abrev:
+            return f"NHB-{abrev}-{ano}-{seq}"
+        return f"NHB-{ano}-{seq}"
 
 
 def _carregar_proposta(db: Session, pid: str) -> Proposta:
@@ -420,7 +445,10 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_usuario_atual)):
 @router.post("", status_code=201)
 def criar(body: PropostaIn, db: Session = Depends(get_db), usuario=Depends(requer_editor)):
     ano = datetime.now().year
-    numero = _proximo_numero(db, ano)
+    # Buscar cliente para incluir abreviação no número
+    from models.cliente import Cliente as ClienteModel
+    cliente_obj = db.query(ClienteModel).filter(ClienteModel.id == body.cliente_id).first()
+    numero = _proximo_numero(db, ano, cliente_obj)
     validade = body.data_validade or (date.today() + timedelta(days=5))
 
     p = Proposta(

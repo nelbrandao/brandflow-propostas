@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { fmtData, fmtDataHora, fmtBRL } from "@/lib/datas";
 import {
   buscarProposta, mudarStatusProposta, novaVersaoProposta,
   gerarLinkAceite, pdfUrl,
@@ -19,7 +20,8 @@ import clsx from "clsx";
 const brl = (v: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
 
-const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("pt-BR") : "—";
+const fmt = fmtData;
+const fmtHora = fmtDataHora;
 
 const STATUS_ACOES: Record<string, { label: string; status: string; icon: any; cor: string }[]> = {
   rascunho:    [{ label: "Enviar para Revisão",  status: "em_revisao",      icon: Send,        cor: "blue" }],

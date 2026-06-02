@@ -8,9 +8,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { Plus, Search, FileText, Download, MessageCircle, ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 import { Suspense } from "react";
-
-const brl = (v: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+import { fmtData, fmtBRL } from "@/lib/datas";
 
 const STATUS_OPTIONS = [
   { value: "",                      label: "Todos os status" },
@@ -90,7 +88,7 @@ function PropostasContent() {
     } catch { toast.error("Erro ao gerar mensagem."); }
   };
 
-  const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("pt-BR") : "—";
+  const fmt = fmtData;
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
@@ -168,7 +166,7 @@ function PropostasContent() {
                   onClick={() => router.push(`/propostas/${p.id}`)}>
                   <div className="col-span-2">
                     <p className="font-semibold text-sm text-brand-900">{p.numero}</p>
-                    <p className="text-[10px] text-gray-400">V{p.versao_atual} · {new Date(p.criado_em).toLocaleDateString("pt-BR")}</p>
+                    <p className="text-[10px] text-gray-400">V{p.versao_atual} · {fmtData(p.criado_em)}</p>
                   </div>
                   <div className="col-span-3 min-w-0">
                     <p className="text-sm font-medium text-gray-800 truncate">{p.cliente?.nome_display || "—"}</p>

@@ -5,8 +5,9 @@ import { historicoProposta } from "@/lib/api";
 import { ArrowLeft, Clock, GitBranch } from "lucide-react";
 import { getStatusLabel } from "@/components/ui/StatusBadge";
 import toast from "react-hot-toast";
+import { fmtDataHora } from "@/lib/datas";
 
-const fmt = (d: string) => d ? new Date(d).toLocaleString("pt-BR") : "—";
+const fmt = fmtDataHora;
 
 const ACAO_LABELS: Record<string, string> = {
   criou_proposta:    "Proposta criada",
