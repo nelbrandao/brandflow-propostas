@@ -175,7 +175,7 @@ function PropostasContent() {
                   <div className="col-span-2 text-xs text-gray-600 truncate">{p.responsavel_principal || "—"}</div>
                   <div className="col-span-2 text-xs text-gray-500 truncate">{p.area_juridica || "—"}</div>
                   <div className="col-span-1 text-right text-sm font-semibold text-brand-900">
-                    {p.valor_total > 0 ? brl(p.valor_total) : "—"}
+                    {p.valor_total > 0 ? fmtBRL(p.valor_total) : "—"}
                   </div>
                   <div className="col-span-1 flex justify-center">
                     <StatusBadge status={p.status} />
