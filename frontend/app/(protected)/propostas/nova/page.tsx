@@ -9,6 +9,7 @@ import { Check, ChevronRight, ChevronLeft, User, Building2, Plus, X, Search, Spa
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
+import FormCliente from "@/components/forms/FormCliente";
 // â”€â”€ Tipos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -398,171 +399,12 @@ function NovaPropostaContent() {
         {/* â”€â”€ STEP 1: CLIENTE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {step === 1 && (
           <div>
-            <h2 className="font-bold text-brand-900 mb-4">Identificação do Cliente</h2>
-
-            {clienteExistente ? (
-              <div className="bg-brand-50 border border-brand-300 rounded-xl p-4 flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    {clienteExistente.tipo_pessoa === "pj"
-                      ? <Building2 size={16} className="text-brand-700" />
-                      : <User size={16} className="text-brand-300" />}
-                    <span className="font-bold text-brand-900 text-sm">{clienteExistente.nome_display}</span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-0.5">{clienteExistente.documento_display}</p>
-                </div>
-                <button onClick={() => setClienteExistente(null)}
-                  className="p-1.5 hover:bg-red-50 rounded-lg transition-colors">
-                  <X size={16} className="text-red-500" />
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* Busca */}
-                {modoCliente === "buscar" && (
-                  <div className="space-y-4">
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                        <input
-                          value={buscaCliente}
-                          onChange={e => setBuscaCliente(e.target.value)}
-                          onKeyDown={e => e.key === "Enter" && pesquisarCliente()}
-                          placeholder="Buscar por nome, CPF ou CNPJ..."
-                          className="w-full pl-8 pr-3 py-2.5 text-sm border border-brand-300 rounded-lg focus:outline-none focus:border-brand-700"
-                        />
-                      </div>
-                      <button onClick={pesquisarCliente} className="px-4 py-2.5 bg-brand-700 text-white rounded-lg text-sm font-semibold hover:bg-brand-900 transition-all">
-                        Buscar
-                      </button>
-                    </div>
-
-                    {resultadosBusca.length > 0 && (
-                      <div className="border border-brand-300 rounded-xl overflow-hidden">
-                        {resultadosBusca.map(c => (
-                          <div key={c.id} onClick={() => selecionarCliente(c)}
-                            className="flex items-center gap-3 px-4 py-3 hover:bg-brand-50 cursor-pointer border-b last:border-0 transition-colors">
-                            {c.tipo_pessoa === "pj" ? <Building2 size={15} className="text-brand-700" /> : <User size={15} className="text-brand-300" />}
-                            <div>
-                              <p className="text-sm font-semibold text-brand-900">{c.nome_display}</p>
-                              <p className="text-xs text-gray-400">{c.documento_display}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex gap-3 pt-2">
-                      <button onClick={() => setModoCliente("novo-pf")}
-                        className="flex items-center gap-2 border border-brand-300 hover:border-brand-700 text-brand-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all">
-                        <Plus size={15} /> Nova Pessoa Física
-                      </button>
-                      <button onClick={() => setModoCliente("novo-pj")}
-                        className="flex items-center gap-2 border border-brand-300 hover:border-brand-700 text-brand-700 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all">
-                        <Plus size={15} /> Nova Pessoa Jurídica
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Formulário PF */}
-                {modoCliente === "novo-pf" && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3 mb-2">
-                      <button onClick={() => setModoCliente("buscar")} className="text-xs text-brand-700 hover:underline">â† Voltar</button>
-                      <h3 className="font-semibold text-brand-900 text-sm">Cadastrar Pessoa Física</h3>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {[
-                        { key: "nome_completo", label: "Nome completo *", type: "text", required: true },
-                        { key: "cpf",           label: "CPF *",           type: "text", required: true },
-                        { key: "email",         label: "E-mail",          type: "email" },
-                        { key: "whatsapp",      label: "WhatsApp",        type: "text" },
-                        { key: "profissao",     label: "Profissão",       type: "text" },
-                        { key: "estado_civil",  label: "Estado civil",    type: "text" },
-                        { key: "rg",            label: "RG",              type: "text" },
-                        { key: "data_nascimento", label: "Data nasc.",    type: "date" },
-                        { key: "endereco",      label: "Endereço",        type: "text", col2: true },
-                        { key: "cidade",        label: "Cidade",          type: "text" },
-                      ].map(f => (
-                        <div key={f.key} className={f.col2 ? "md:col-span-2" : ""}>
-                          <label className="block text-xs font-semibold text-brand-900 mb-1">{f.label}</label>
-                          <input type={f.type}
-                            value={clienteForm[f.key] || ""}
-                            onChange={e => setClienteForm(p => ({ ...p, [f.key]: e.target.value }))}
-                            className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700"
-                          />
-                        </div>
-                      ))}
-                      <div>
-                        <label className="block text-xs font-semibold text-brand-900 mb-1">Estado</label>
-                        <select value={clienteForm.estado || ""} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
-                          className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700">
-                          <option value="">â€”</option>
-                          {ESTADOS_BR.map(e => <option key={e} value={e}>{e}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-brand-900 mb-1">Observações internas</label>
-                      <textarea rows={2} value={clienteForm.observacoes_internas || ""}
-                        onChange={e => setClienteForm(p => ({ ...p, observacoes_internas: e.target.value }))}
-                        className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700 resize-none" />
-                    </div>
-                    <button onClick={criarNovoCliente} disabled={salvando}
-                      className="bg-brand-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand-900 transition-all disabled:opacity-60">
-                      {salvando ? "Salvando..." : "Cadastrar Cliente"}
-                    </button>
-                  </div>
-                )}
-
-                {/* Formulário PJ */}
-                {modoCliente === "novo-pj" && (
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3 mb-2">
-                      <button onClick={() => setModoCliente("buscar")} className="text-xs text-brand-700 hover:underline">â† Voltar</button>
-                      <h3 className="font-semibold text-brand-900 text-sm">Cadastrar Pessoa Jurídica</h3>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {[
-                        { key: "razao_social",       label: "Razão social *",        col2: true },
-                        { key: "cnpj",               label: "CNPJ *" },
-                        { key: "nome_fantasia",      label: "Nome fantasia" },
-                        { key: "email",              label: "E-mail" },
-                        { key: "whatsapp",           label: "WhatsApp" },
-                        { key: "representante_legal", label: "Representante legal *" },
-                        { key: "cpf_representante",  label: "CPF do representante" },
-                        { key: "cargo_representante", label: "Cargo" },
-                        { key: "ramo_atividade",     label: "Ramo de atividade" },
-                        { key: "endereco",           label: "Endereço",               col2: true },
-                        { key: "cidade",             label: "Cidade" },
-                      ].map(f => (
-                        <div key={f.key} className={f.col2 ? "md:col-span-2" : ""}>
-                          <label className="block text-xs font-semibold text-brand-900 mb-1">{f.label}</label>
-                          <input type="text"
-                            value={clienteForm[f.key] || ""}
-                            onChange={e => setClienteForm(p => ({ ...p, [f.key]: e.target.value }))}
-                            className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700"
-                          />
-                        </div>
-                      ))}
-                      <div>
-                        <label className="block text-xs font-semibold text-brand-900 mb-1">Estado</label>
-                        <select value={clienteForm.estado || ""} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
-                          className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700">
-                          <option value="">â€”</option>
-                          {ESTADOS_BR.map(e => <option key={e} value={e}>{e}</option>)}
-                        </select>
-                      </div>
-                    </div>
-                    <button onClick={criarNovoCliente} disabled={salvando}
-                      className="bg-brand-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brand-900 transition-all disabled:opacity-60">
-                      {salvando ? "Salvando..." : "Cadastrar Cliente"}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
+            <h2 className="font-bold text-brand-900 mb-1">Identificação do Cliente</h2>
+            <p className="text-xs text-gray-500 mb-4">Selecione um cliente existente ou cadastre um novo.</p>
+            <FormCliente
+              clienteExistente={clienteExistente}
+              setClienteExistente={setClienteExistente}
+            />
           </div>
         )}
 
