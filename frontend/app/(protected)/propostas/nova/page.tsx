@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import clsx from "clsx";
 import { mascaraCPF, mascaraCNPJ, mascaraCelular, mascaraCEP, validarCPF, validarCNPJ, buscarCEP } from "@/lib/mascaras";
 
-// â”€â”€ Tipos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â"€â"€ Tipos â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 const STEPS = [
@@ -68,7 +68,7 @@ const em5dias = () => {
   return d.toISOString().split("T")[0];
 };
 
-// â”€â”€ Componente principal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â"€â"€ Componente principal â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 function NovaPropostaContent() {
   const router = useRouter();
   const params = useSearchParams();
@@ -77,7 +77,7 @@ function NovaPropostaContent() {
   const [gerandoIA, setGerandoIA] = useState(false);
   const [iaGerada, setIaGerada] = useState(false);
 
-  // Step 1 —” Cliente
+  // Step 1 —" Cliente
   const [clienteExistente, setClienteExistente] = useState<any>(null);
   const [modoCliente, setModoCliente] = useState<"buscar" | "novo-pf" | "novo-pj">("buscar");
   const [buscaCliente, setBuscaCliente] = useState("");
@@ -85,7 +85,7 @@ function NovaPropostaContent() {
   const [buscando, setBuscando] = useState(false);
   const [clienteForm, setClienteForm] = useState<Record<string, any>>({ tipo_pessoa: "pf" });
 
-  // Step 2 —” Reunião
+  // Step 2 —" Reunião
   const [reuniao, setReuniao] = useState({
     data_reuniao: hoje(),
     modalidade_reuniao: "presencial",
@@ -96,16 +96,16 @@ function NovaPropostaContent() {
     resumo_demanda: "",
   });
 
-  // Step 3 —” Serviços
+  // Step 3 —" Serviços
   const [catalogoServicos, setCatalogoServicos] = useState<any[]>([]);
   const [servicosSelecionados, setServicosSelecionados] = useState<any[]>([]);
   const [servicoLivre, setServicoLivre] = useState({ nome: "", descricao: "", area: "" });
 
-  // Step 4 —” Responsáveis
+  // Step 4 —" Responsáveis
   const [responsaveisDisponiveis, setResponsaveisDisponiveis] = useState<any[]>([]);
   const [responsaveisSelecionados, setResponsaveisSelecionados] = useState<{ id: string; principal: boolean }[]>([]);
 
-  // Step 5 —” Honorários
+  // Step 5 —" Honorários
   const [pagamentos, setPagamentos] = useState<any[]>([]);
   const [novoPgto, setNovoPgto] = useState({
     descricao: "Entrada",
@@ -114,7 +114,7 @@ function NovaPropostaContent() {
     forma_pagamento: "pix",
   });
 
-  // Step 6 —” ÃŠxito
+  // Step 6 —" ÃŠxito
   const [exito, setExito] = useState({
     tem_exito: true,
     percentual: 30,
@@ -133,7 +133,7 @@ function NovaPropostaContent() {
     observacao: "",
   });
 
-  // Step 7 —” Revisão
+  // Step 7 —" Revisão
   const [obs, setObs] = useState({
     observacoes_internas: "",
     observacoes_cliente: "",
@@ -162,12 +162,12 @@ function NovaPropostaContent() {
   // Handlers de máscara e CEP
   const handleCampoCliente = async (campo: string, valor: string) => {
     let v = valor;
-    if (campo === “cpf” || campo === “cpf_representante”) v = mascaraCPF(v);
-    else if (campo === “cnpj”) v = mascaraCNPJ(v);
-    else if (campo === “whatsapp”) v = mascaraCelular(v);
-    else if (campo === “cep”) {
+    if (campo === "cpf" || campo === "cpf_representante") v = mascaraCPF(v);
+    else if (campo === "cnpj") v = mascaraCNPJ(v);
+    else if (campo === "whatsapp") v = mascaraCelular(v);
+    else if (campo === "cep") {
       v = mascaraCEP(v);
-      if (v.replace(/\D/g, “”).length === 8) {
+      if (v.replace(/\D/g, "").length === 8) {
         const end = await buscarCEP(v);
         if (end) {
           setClienteForm((p: any) => ({
@@ -210,7 +210,7 @@ function NovaPropostaContent() {
     } finally { setSalvando(false); }
   };
 
-  // â”€â”€ Step 3: serviços â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Step 3: serviços â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const toggleServicoCatalogo = (s: any) => {
     const existe = servicosSelecionados.find(x => x.catalogo_servico_id === s.id);
     if (existe) {
@@ -240,7 +240,7 @@ function NovaPropostaContent() {
     setServicoLivre({ nome: "", descricao: "", area: "" });
   };
 
-  // â”€â”€ Step 4: responsáveis â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Step 4: responsáveis â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const toggleResponsavel = (id: string) => {
     const existe = responsaveisSelecionados.find(r => r.id === id);
     if (existe) {
@@ -256,7 +256,7 @@ function NovaPropostaContent() {
     setResponsaveisSelecionados(prev => prev.map(r => ({ ...r, principal: r.id === id })));
   };
 
-  // â”€â”€ Step 5: pagamentos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Step 5: pagamentos â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const adicionarPagamento = () => {
     if (!novoPgto.valor) return;
     setPagamentos(prev => [...prev, {
@@ -278,7 +278,7 @@ function NovaPropostaContent() {
     setPagamentos(prev => prev.filter((_, idx) => idx !== i).map((p, idx) => ({ ...p, numero_parcela: idx + 1 })));
   };
 
-  // â”€â”€ Salvar proposta â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Salvar proposta â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const salvar = async () => {
     if (!clienteExistente) { toast.error("Selecione ou cadastre o cliente."); return; }
     if (servicosSelecionados.length === 0) { toast.error("Adicione pelo menos um serviço."); return; }
@@ -311,7 +311,7 @@ function NovaPropostaContent() {
     } finally { setSalvando(false); }
   };
 
-  // â”€â”€ Geração com IA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Geração com IA â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const gerarComIA = async () => {
     if (!reuniao.area_juridica && !reuniao.resumo_demanda) {
       toast.error("Preencha pelo menos a área jurídica ou o resumo da demanda antes de gerar com IA.");
@@ -354,7 +354,7 @@ function NovaPropostaContent() {
       // Sugere serviço com base na descrição gerada
       if (gerado.descricao_servico && servicosSelecionados.length === 0) {
         const nomeServico = reuniao.area_juridica
-          ? `Serviços Jurídicos —” ${reuniao.area_juridica}`
+          ? `Serviços Jurídicos —" ${reuniao.area_juridica}`
           : "Serviços Jurídicos Especializados";
         setServicosSelecionados([{
           catalogo_servico_id: null,
@@ -377,7 +377,7 @@ function NovaPropostaContent() {
     }
   };
 
-  // â”€â”€ Navegação â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€ Navegação â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   const avancar = () => {
     if (step === 1 && !clienteExistente) {
       toast.error("Selecione ou cadastre o cliente para continuar.");
@@ -387,13 +387,13 @@ function NovaPropostaContent() {
   };
   const voltar = () => { if (step > 1) setStep(s => (s - 1) as Step); };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
   return (
     <div className="p-6 max-w-4xl mx-auto">
       {/* Título */}
       <div className="mb-6">
         <h1 className="text-xl font-bold text-brand-900">Nova Proposta Comercial</h1>
-        <p className="text-gray-500 text-xs mt-0.5">N.H. Brandão Advocacia —” Proposta de Honorários</p>
+        <p className="text-gray-500 text-xs mt-0.5">N.H. Brandão Advocacia —" Proposta de Honorários</p>
       </div>
 
       {/* Barra de progresso */}
@@ -419,7 +419,7 @@ function NovaPropostaContent() {
       {/* Conteúdo do step */}
       <div className="bg-white rounded-xl border border-brand-300/30 shadow-sm p-6 min-h-[400px]">
 
-        {/* â”€â”€ STEP 1: CLIENTE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 1: CLIENTE â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 1 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-4">Identificação do Cliente</h2>
@@ -512,22 +512,22 @@ function NovaPropostaContent() {
                         <div key={f.key} className={f.col2 ? "md:col-span-2" : ""}>
                           <label className="block text-xs font-semibold text-brand-900 mb-1">{f.label}</label>
                           <input type={f.type}
-                            value={clienteForm[f.key] || “”}
-                            placeholder={f.key===”cpf”?”000.000.000-00”:f.key===”whatsapp”?”(00) 00000-0000”:f.key===”cep”?”00000-000”:undefined}
-                            maxLength={f.key===”cpf”?14:f.key===”whatsapp”?15:f.key===”cep”?9:undefined}
+                            value={clienteForm[f.key] || ""}
+                            placeholder={f.key==="cpf"?"000.000.000-00":f.key==="whatsapp"?"(00) 00000-0000":f.key==="cep"?"00000-000":undefined}
+                            maxLength={f.key==="cpf"?14:f.key==="whatsapp"?15:f.key==="cep"?9:undefined}
                             onChange={e => { handleCampoCliente(f.key, e.target.value); }}
-                            className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”
+                            className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700"
                           />
-                          {f.key===”cpf”&&(clienteForm as any).cpf?.length===14&&!validarCPF((clienteForm as any).cpf)&&(
-                            <p className=”text-red-500 text-[10px] mt-0.5”>CPF inválido</p>
+                          {f.key==="cpf"&&(clienteForm as any).cpf?.length===14&&!validarCPF((clienteForm as any).cpf)&&(
+                            <p className="text-red-500 text-[10px] mt-0.5">CPF inválido</p>
                           )}
                         </div>
                       ))}
                       <div>
-                        <label className=”block text-xs font-semibold text-brand-900 mb-1”>Estado</label>
-                        <select value={clienteForm.estado || “”} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
-                          className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”>
-                          <option value=””></option>
+                        <label className="block text-xs font-semibold text-brand-900 mb-1">Estado</label>
+                        <select value={clienteForm.estado || ""} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
+                          className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700">
+                          <option value=""></option>
                           {ESTADOS_BR.map(e => <option key={e} value={e}>{e}</option>)}
                         </select>
                       </div>
@@ -568,23 +568,23 @@ function NovaPropostaContent() {
                       ].map(f => (
                         <div key={f.key} className={f.col2 ? "md:col-span-2" : ""}>
                           <label className="block text-xs font-semibold text-brand-900 mb-1">{f.label}</label>
-                          <input type=”text”
-                            value={clienteForm[f.key] || “”}
-                            placeholder={f.key===”cnpj”?”00.000.000/0000-00”:f.key===”cpf_representante”?”000.000.000-00”:f.key===”whatsapp”?”(00) 00000-0000”:f.key===”cep”?”00000-000”:undefined}
-                            maxLength={f.key===”cnpj”?18:f.key===”cpf_representante”?14:f.key===”whatsapp”?15:f.key===”cep”?9:undefined}
+                          <input type="text"
+                            value={clienteForm[f.key] || ""}
+                            placeholder={f.key==="cnpj"?"00.000.000/0000-00":f.key==="cpf_representante"?"000.000.000-00":f.key==="whatsapp"?"(00) 00000-0000":f.key==="cep"?"00000-000":undefined}
+                            maxLength={f.key==="cnpj"?18:f.key==="cpf_representante"?14:f.key==="whatsapp"?15:f.key==="cep"?9:undefined}
                             onChange={e => { handleCampoCliente(f.key, e.target.value); }}
-                            className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”
+                            className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700"
                           />
-                          {f.key===”cnpj”&&(clienteForm as any).cnpj?.length===18&&!validarCNPJ((clienteForm as any).cnpj)&&(
-                            <p className=”text-red-500 text-[10px] mt-0.5”>CNPJ inválido</p>
+                          {f.key==="cnpj"&&(clienteForm as any).cnpj?.length===18&&!validarCNPJ((clienteForm as any).cnpj)&&(
+                            <p className="text-red-500 text-[10px] mt-0.5">CNPJ inválido</p>
                           )}
                         </div>
                       ))}
                       <div>
-                        <label className=”block text-xs font-semibold text-brand-900 mb-1”>Estado</label>
-                        <select value={clienteForm.estado || “”} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
-                          className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”>
-                          <option value=””></option>
+                        <label className="block text-xs font-semibold text-brand-900 mb-1">Estado</label>
+                        <select value={clienteForm.estado || ""} onChange={e => setClienteForm(p => ({ ...p, estado: e.target.value }))}
+                          className="w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700">
+                          <option value=""></option>
                           {ESTADOS_BR.map(e => <option key={e} value={e}>{e}</option>)}
                         </select>
                       </div>
@@ -600,7 +600,7 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 2: REUNIÃƒO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 2: REUNIÃƒO â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 2 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-4">Dados da Reunião e Demanda</h2>
@@ -692,12 +692,12 @@ function NovaPropostaContent() {
                     "font-bold text-sm mb-1",
                     iaGerada ? "text-green-800" : "text-brand-900"
                   )}>
-                    {iaGerada ? "Proposta gerada com IA âœ“" : "Gerar proposta com Inteligência Artificial"}
+                    {iaGerada ? "Proposta gerada com IA âœ"" : "Gerar proposta com Inteligência Artificial"}
                   </h3>
                   <p className="text-xs text-gray-600 mb-3">
                     {iaGerada
                       ? "Os textos foram preenchidos automaticamente. Revise e ajuste conforme necessário antes de finalizar."
-                      : "Com base na área jurídica e no resumo acima, a IA irá gerar automaticamente: escopo dos serviços, documentos necessários, textos institucionais e honorários de êxito —” tudo dentro do padrão do escritório NHB."
+                      : "Com base na área jurídica e no resumo acima, a IA irá gerar automaticamente: escopo dos serviços, documentos necessários, textos institucionais e honorários de êxito —" tudo dentro do padrão do escritório NHB."
                     }
                   </p>
                   {!iaGerada && (
@@ -727,13 +727,13 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 3: SERVIÃ‡OS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 3: SERVIÃ‡OS â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 3 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-1">Serviços Propostos</h2>
             <p className="text-xs text-gray-500 mb-4">
               Selecione do catálogo ou adicione serviços personalizados.
-              {reuniao.tipo_proposta === "empresarial" && " Proposta empresarial —” múltiplas áreas permitidas."}
+              {reuniao.tipo_proposta === "empresarial" && " Proposta empresarial —" múltiplas áreas permitidas."}
             </p>
 
             {/* Serviços selecionados */}
@@ -807,7 +807,7 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 4: RESPONSÃVEIS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 4: RESPONSÃVEIS â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 4 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-1">Responsáveis pela Proposta</h2>
@@ -848,7 +848,7 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 5: HONORÃRIOS INICIAIS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 5: HONORÃRIOS INICIAIS â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 5 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-1">Honorários Iniciais</h2>
@@ -877,9 +877,9 @@ function NovaPropostaContent() {
                           {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.valor)}
                         </td>
                         <td className="px-3 py-2 text-center">
-                          {p.data_vencimento ? new Date(p.data_vencimento + "T12:00").toLocaleDateString("pt-BR") : "—”"}
+                          {p.data_vencimento ? new Date(p.data_vencimento + "T12:00").toLocaleDateString("pt-BR") : "—""}
                         </td>
-                        <td className="px-3 py-2 text-center capitalize">{p.forma_pagamento || "—”"}</td>
+                        <td className="px-3 py-2 text-center capitalize">{p.forma_pagamento || "—""}</td>
                         <td className="px-3 py-2 text-center">
                           <button onClick={() => removerPagamento(i)} className="text-red-400 hover:text-red-600">
                             <X size={13} />
@@ -941,7 +941,7 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 6: HONORÃRIOS DE ÃŠXITO + RECORRENTES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 6: HONORÃRIOS DE ÃŠXITO + RECORRENTES â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 6 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-1">Honorários</h2>
@@ -1074,7 +1074,7 @@ function NovaPropostaContent() {
           </div>
         )}
 
-        {/* â”€â”€ STEP 7: REVISÃƒO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* â"€â"€ STEP 7: REVISÃƒO â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
         {step === 7 && (
           <div>
             <h2 className="font-bold text-brand-900 mb-4">Revisão e Finalização</h2>
