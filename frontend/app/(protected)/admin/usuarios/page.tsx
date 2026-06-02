@@ -7,7 +7,7 @@ import clsx from "clsx";
 
 const PERFIS = [
   { val: "admin",       label: "Administrador" },
-  { val: "adv_senior",  label: "Adv. SÃªnior" },
+  { val: "adv_senior",  label: "Adv. SÃªnior" },
   { val: "advogado",    label: "Advogado" },
   { val: "atendimento", label: "Atendimento" },
   { val: "financeiro",  label: "Financeiro" },
@@ -26,7 +26,7 @@ export default function UsuariosPage() {
   const carregar = () => {
     listarUsuarios()
       .then(r => setUsuarios(r.data))
-      .catch(() => toast.error("Erro ao carregar usuÃ¡rios"))
+      .catch(() => toast.error("Erro ao carregar usuÃÂ¡rios"))
       .finally(() => setCarregando(false));
   };
 
@@ -39,16 +39,16 @@ export default function UsuariosPage() {
   };
 
   const salvar = async () => {
-    if (!form.nome || !form.email) { toast.error("Nome e e-mail sÃ£o obrigatÃ³rios."); return; }
+    if (!form.nome || !form.email) { toast.error("Nome e e-mail sÃÂ£o obrigatÃÂ³rios."); return; }
     setSalvando(true);
     try {
       if (modal === "novo") {
-        if (!form.senha) { toast.error("Senha obrigatÃ³ria para novo usuÃ¡rio."); setSalvando(false); return; }
+        if (!form.senha) { toast.error("Senha obrigatÃÂ³ria para novo usuÃÂ¡rio."); setSalvando(false); return; }
         await criarUsuario(form);
-        toast.success("UsuÃ¡rio criado.");
+        toast.success("UsuÃÂ¡rio criado.");
       } else {
         await atualizarUsuario(modal as string, form);
-        toast.success("UsuÃ¡rio atualizado.");
+        toast.success("UsuÃÂ¡rio atualizado.");
       }
       setModal(false);
       carregar();
@@ -61,12 +61,12 @@ export default function UsuariosPage() {
     <div className="p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-brand-900">UsuÃ¡rios do Sistema</h1>
-          <p className="text-gray-500 text-xs mt-0.5">BrandFlow Propostas â€” Controle de acessos</p>
+          <h1 className="text-xl font-bold text-brand-900">UsuÃÂ¡rios do Sistema</h1>
+          <p className="text-gray-500 text-xs mt-0.5">BrandFlow Propostas ââ¬â Controle de acessos</p>
         </div>
         <button onClick={abrirNovo}
           className="flex items-center gap-2 bg-brand-700 hover:bg-brand-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm">
-          <Plus size={16} /> Novo UsuÃ¡rio
+          <Plus size={16} /> Novo UsuÃÂ¡rio
         </button>
       </div>
 
@@ -80,7 +80,7 @@ export default function UsuariosPage() {
               <div className="col-span-4">E-mail</div>
               <div className="col-span-2">Perfil</div>
               <div className="col-span-1 text-center">Ativo</div>
-              <div className="col-span-1 text-center">AÃ§Ãµes</div>
+              <div className="col-span-1 text-center">AÃÂ§ÃÂµes</div>
             </div>
             <div className="divide-y divide-brand-50">
               {usuarios.map(u => (
@@ -116,7 +116,7 @@ export default function UsuariosPage() {
           <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md">
             <div className="flex items-center justify-between mb-5">
               <h3 className="font-bold text-brand-900 text-base">
-                {modal === "novo" ? "Novo UsuÃ¡rio" : "Editar UsuÃ¡rio"}
+                {modal === "novo" ? "Novo UsuÃÂ¡rio" : "Editar UsuÃÂ¡rio"}
               </h3>
               <button onClick={() => setModal(false)} className="p-1.5 hover:bg-gray-100 rounded-lg">
                 <X size={16} className="text-gray-500" />
@@ -146,7 +146,7 @@ export default function UsuariosPage() {
                 <input type="checkbox" checked={form.ativo}
                   onChange={e => setForm((p: any) => ({ ...p, ativo: e.target.checked }))}
                   className="rounded border-brand-300 text-brand-700" />
-                <span className="text-sm text-gray-700">UsuÃ¡rio ativo</span>
+                <span className="text-sm text-gray-700">UsuÃÂ¡rio ativo</span>
               </label>
             </div>
             <div className="flex gap-3 mt-5">

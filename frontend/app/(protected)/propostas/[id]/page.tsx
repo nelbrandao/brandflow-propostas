@@ -11,7 +11,7 @@ import StatusBadge, { getStatusLabel } from "@/components/ui/StatusBadge";
 import {
   ArrowLeft, Download, Send, RefreshCw, Copy,
   CheckCircle, XCircle, Archive, Edit, History, User, FileText,
-  MessageCircle, Mail, FileSignature, ScrollText, X as XIcon, Check as CheckIcon,
+  MessageCircle, Mail, FileSignature, ScrollText, X as XIcon, Check as CheckIcon, Edit,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
@@ -265,10 +265,16 @@ export default function PropostaPage() {
             <History size={14} /> Histórico
           </Link>
           {proposta.status !== "aceita" && (
-            <button onClick={criarNovaVersao}
-              className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
-              <RefreshCw size={14} /> Nova Versão
-            </button>
+            <>
+              <Link href={`/propostas/${id}/editar`}
+                className="flex items-center gap-1.5 border border-brand-700 bg-brand-50 text-brand-700 hover:bg-brand-700 hover:text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all">
+                <Edit size={14} /> Editar
+              </Link>
+              <button onClick={criarNovaVersao}
+                className="flex items-center gap-1.5 border border-brand-300 hover:border-brand-700 text-brand-700 px-3 py-2 rounded-lg text-xs font-semibold transition-all">
+                <RefreshCw size={14} /> Nova Versão
+              </button>
+            </>
           )}
         </div>
       </div>

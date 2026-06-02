@@ -66,8 +66,8 @@ export default function ClientesPage() {
         <div className="flex gap-2">
           {[
             { val: "",   label: "Todos" },
-            { val: "pf", label: "Pessoa FÃ­sica" },
-            { val: "pj", label: "Pessoa JurÃ­dica" },
+            { val: "pf", label: "Pessoa Física" },
+            { val: "pj", label: "Pessoa Jurídica" },
           ].map(op => (
             <button key={op.val} onClick={() => setTipo(op.val)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -93,7 +93,7 @@ export default function ClientesPage() {
           <>
             <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-3 bg-brand-900 text-white text-xs font-semibold uppercase tracking-wide">
               <div className="col-span-1"></div>
-              <div className="col-span-4">Nome / RazÃ£o Social</div>
+              <div className="col-span-4">Nome / Razão Social</div>
               <div className="col-span-3">Documento</div>
               <div className="col-span-2">Contato</div>
               <div className="col-span-2">Localidade</div>
@@ -111,7 +111,7 @@ export default function ClientesPage() {
                   </div>
                   <div className="col-span-4">
                     <p className="text-sm font-semibold text-brand-900">{c.nome_display}</p>
-                    <p className="text-xs text-gray-400">{c.tipo_pessoa === "pj" ? "Pessoa JurÃ­dica" : "Pessoa FÃ­sica"}</p>
+                    <p className="text-xs text-gray-400">{c.tipo_pessoa === "pj" ? "Pessoa Jurídica" : "Pessoa Física"}</p>
                   </div>
                   <div className="col-span-3 text-xs text-gray-600 font-mono">{c.documento_display}</div>
                   <div className="col-span-2 text-xs text-gray-600">{c.whatsapp || c.email || "â€”"}</div>
