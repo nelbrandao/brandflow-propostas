@@ -159,7 +159,30 @@ function NovaPropostaContent() {
     }
   }, []);
 
-  // â”€â”€ Step 1: busca de cliente â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Handlers de máscara e CEP
+  const handleCampoCliente = async (campo: string, valor: string) => {
+    let v = valor;
+    if (campo === “cpf” || campo === “cpf_representante”) v = mascaraCPF(v);
+    else if (campo === “cnpj”) v = mascaraCNPJ(v);
+    else if (campo === “whatsapp”) v = mascaraCelular(v);
+    else if (campo === “cep”) {
+      v = mascaraCEP(v);
+      if (v.replace(/\D/g, “”).length === 8) {
+        const end = await buscarCEP(v);
+        if (end) {
+          setClienteForm((p: any) => ({
+            ...p, cep: v,
+            endereco: end.logradouro,
+            cidade: end.localidade,
+            estado: end.uf,
+          }));
+          return;
+        }
+      }
+    }
+    setClienteForm((p: any) => ({ ...p, [campo]: v }));
+  };
+
   const pesquisarCliente = async () => {
     if (buscaCliente.length < 2) return;
     setBuscando(true);
@@ -492,19 +515,7 @@ function NovaPropostaContent() {
                             value={clienteForm[f.key] || “”}
                             placeholder={f.key===”cpf”?”000.000.000-00”:f.key===”whatsapp”?”(00) 00000-0000”:f.key===”cep”?”00000-000”:undefined}
                             maxLength={f.key===”cpf”?14:f.key===”whatsapp”?15:f.key===”cep”?9:undefined}
-                            onChange={async e => {
-                              let v = e.target.value;
-                              if (f.key===”cpf”) v = mascaraCPF(v);
-                              else if (f.key===”whatsapp”) v = mascaraCelular(v);
-                              else if (f.key===”cep”) {
-                                v = mascaraCEP(v);
-                                if (v.replace(/\D/g,””).length===8) {
-                                  const end = await buscarCEP(v);
-                                  if (end) { setClienteForm((p:any)=>({...p,cep:v,endereco:end.logradouro,cidade:end.localidade,estado:end.uf})); return; }
-                                }
-                              }
-                              setClienteForm((p:any)=>({...p,[f.key]:v}));
-                            }}
+                            onChange={e => { handleCampoCliente(f.key, e.target.value); }}
                             className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”
                           />
                           {f.key===”cpf”&&(clienteForm as any).cpf?.length===14&&!validarCPF((clienteForm as any).cpf)&&(
@@ -561,20 +572,7 @@ function NovaPropostaContent() {
                             value={clienteForm[f.key] || “”}
                             placeholder={f.key===”cnpj”?”00.000.000/0000-00”:f.key===”cpf_representante”?”000.000.000-00”:f.key===”whatsapp”?”(00) 00000-0000”:f.key===”cep”?”00000-000”:undefined}
                             maxLength={f.key===”cnpj”?18:f.key===”cpf_representante”?14:f.key===”whatsapp”?15:f.key===”cep”?9:undefined}
-                            onChange={async e => {
-                              let v = e.target.value;
-                              if (f.key===”cnpj”) v = mascaraCNPJ(v);
-                              else if (f.key===”cpf_representante”) v = mascaraCPF(v);
-                              else if (f.key===”whatsapp”) v = mascaraCelular(v);
-                              else if (f.key===”cep”) {
-                                v = mascaraCEP(v);
-                                if (v.replace(/\D/g,””).length===8) {
-                                  const end = await buscarCEP(v);
-                                  if (end) { setClienteForm((p:any)=>({...p,cep:v,endereco:end.logradouro,cidade:end.localidade,estado:end.uf})); return; }
-                                }
-                              }
-                              setClienteForm((p:any)=>({...p,[f.key]:v}));
-                            }}
+                            onChange={e => { handleCampoCliente(f.key, e.target.value); }}
                             className=”w-full border border-brand-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-700”
                           />
                           {f.key===”cnpj”&&(clienteForm as any).cnpj?.length===18&&!validarCNPJ((clienteForm as any).cnpj)&&(
